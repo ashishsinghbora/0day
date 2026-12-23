@@ -1,0 +1,130 @@
+---
+import type { ProjectEntry } from '@/data/projects';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+
+const statusColors: Record<string, string> = {
+  Active: 'border-emerald-500/40 text-emerald-300 bg-emerald-950/35',
+  Research: 'border-sky-500/40 text-sky-300 bg-sky-950/35',
+  WIP: 'border-amber-500/40 text-amber-300 bg-amber-950/35',
+  'Hardware Validation Pending': 'border-amber-500/45 text-amber-300 bg-amber-950/35',
+  Scaffold: 'border-white/20 text-ink-muted bg-white/5',
+  Archived: 'border-white/15 text-ink-muted bg-white/5',
+};
+
+const statusClass = statusColors[project.status] ?? 'border-crimson-600/40 text-ink-secondary';
+---
+
+<article
+  class={`tactical-card flex flex-col h-full overflow-hidden ${project.image ? '' : 'p-6 sm:p-7'} ${project.featured ? 'tactical-card-featured' : ''}`}
+  data-project-card
+  data-origin={project.origin}
+  data-category={project.category}
+  data-status={project.status}
+  data-search={`${project.name} ${project.summary} ${project.language} ${project.stack.join(' ')} ${project.category}`.toLowerCase()}
+>
+  {project.image && (
+    <div class="relative aspect-video w-full overflow-hidden bg-obsidian-200 border-b border-crimson-600/35 shrink-0">
+      <img
+        src={withBase(project.image)}
+        alt={`${project.name} visual cover`}
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.03]"
+      />
+      <div
+        class="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+        style="background: linear-gradient(180deg, rgba(2,2,3,0.12) 0%, transparent 45%, rgba(13,13,15,0.82) 100%);"
+      ></div>
+    </div>
+  )}
+  <div class={`${project.image ? 'p-6 sm:p-7' : ''} flex flex-col flex-1`}>
+  <div class="flex items-start justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-2">
+      {project.featured && (
+        <span class="font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-0.5 border border-crimson-400/75 bg-crimson-800/45 text-ink-primary">
+          Featured
+        </span>
+      )}
+      {project.origin === 'fork' && (
+        <span class="inline-flex items-center gap-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] px-2 py-0.5 border border-white/20 bg-white/5 text-ink-secondary">
+          <Icon name="git-fork" class="w-3 h-3" /> Fork
+        </span>
+      )}
+      {project.origin === 'org' && (
+        <span class="font-mono text-[0.62rem] uppercase tracking-[0.12em] px-2 py-0.5 border border-sky-500/45 bg-sky-950/35 text-sky-300">
+          Org Repo
+        </span>
+      )}
+      <span class={`font-mono text-[0.62rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${statusClass}`}>
+        {project.status}
+      </span>
+    </div>
+    <span class="text-crimson-300/75 shrink-0">
+      <Icon name={project.origin === 'fork' ? 'git-fork' : 'terminal'} class="w-4 h-4" />
+    </span>
+  </div>
+
+  <h3 class="text-lg sm:text-xl font-bold tracking-[0.02em] text-ink-primary mb-2">
+    {project.name}
+  </h3>
+
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted mb-3">
+    {project.language && project.language !== 'Unknown' && (
+      <>
+        <span>{project.language}</span>
+        <span aria-hidden="true">·</span>
+      </>
+    )}
+    <span>{project.category}</span>
+    <span aria-hidden="true">·</span>
+    <span>Updated {project.updated}</span>
+  </div>
+
+  {project.parentNote && (
+    <p class="font-mono text-[0.68rem] text-sky-300/90 mb-2">{project.parentNote}</p>
+  )}
+
+  <p class="text-sm text-ink-secondary leading-relaxed mb-5 flex-1">
+    {project.summary}
+  </p>
+
+  <div class="flex flex-wrap gap-1.5 mb-6">
+    {project.stack.slice(0, 6).map((tag) => (
+      <span class="tactical-tag">{tag}</span>
+    ))}
+  </div>
+
+  <div class="flex flex-wrap gap-2.5 pt-4 border-t border-white/8 mt-auto">
+    <a
+      href={project.repoUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-crimson-400/60 bg-crimson-900/35 text-ink-primary hover:bg-crimson-700/45 hover:border-crimson-300 transition-colors"
+    >
+      <Icon name="github" class="w-3.5 h-3.5" />
+      <span>Repository</span>
+    </a>
+    {(project.demoUrl || project.docsUrl) && (
+      <a
+        href={project.demoUrl || project.docsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-white/15 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/60 transition-colors"
+      >
+        <Icon name="external-link" class="w-3.5 h-3.5" />
+        <span>{project.demoUrl ? 'Live / Pages' : 'Docs'}</span>
+      </a>
+    )}
+  </div>
+  </div>
+</article>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+---
+
+<BaseLayout backdrop="writing" title="404 — Page Not Found | Ashish Singh Bora" description="The requested page could not be found.">
+  <section class="min-h-[80vh] flex items-center justify-center px-5 sm:px-8 pt-24">
+    <div class="tactical-card p-10 sm:p-14 max-w-lg w-full text-center">
+      <p class="font-mono text-xs uppercase tracking-[0.24em] text-crimson-300 mb-3">
+        Signal Lost // Error
+      </p>
+      <h1 class="text-7xl sm:text-8xl font-bold text-stroke-crimson leading-none mb-5">
+        404
+      </h1>
+      <p class="text-ink-secondary text-base leading-relaxed mb-8">
+        The route you requested does not exist on this site. Return to the main page or browse the project directory.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href={withBase('/')} class="btn-primary-sharp">
+          <Icon name="arrow-left" class="w-4 h-4" />
+          <span>Return Home</span>
+        </a>
+        <a href={withBase('/projects')} class="btn-ghost-sharp">
+          <span>Projects</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,171 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+import { projects, projectStats, type ProjectCategory } from '@/data/projects';
+
+const categories: ProjectCategory[] = [
+  'Systems & Linux',
+  'Cybersecurity',
+  'AI & ML',
+  'Hardware & EDA',
+  'Developer Tools',
+  'Web & UI',
+];
+---
+
+<BaseLayout
+  backdrop="projects"
+  title="Projects — Ashish Singh Bora"
+  description="Complete directory of public original projects, StellarResearch organization repositories, and clearly separated forks."
+>
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-16">
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+    >
+      <Icon name="arrow-left" class="w-3.5 h-3.5" />
+      <span>Back to Home</span>
+    </a>
+
+    <SectionHeading
+      kicker="Directory // GitHub Public Index"
+      title="All Projects"
+      subtitle="Original public repositories, associated StellarResearch organization repos, and forks are explicitly separated so ownership stays transparent."
+    />
+
+    <!-- Filter Controls -->
+    <div class="tactical-card p-5 sm:p-6 mb-10 space-y-5">
+      <!-- Origin tabs + Search -->
+      <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Repository origin filter">
+          <button type="button" data-origin-filter="all" class="origin-tab px-3.5 py-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-crimson-400 bg-crimson-800/45 text-ink-primary cursor-pointer">
+            All ({projects.length})
+          </button>
+          <button type="button" data-origin-filter="original" class="origin-tab px-3.5 py-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+            Original ({projectStats.originalCount})
+          </button>
+          <button type="button" data-origin-filter="org" class="origin-tab px-3.5 py-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+            StellarResearch ({projectStats.orgCount})
+          </button>
+          <button type="button" data-origin-filter="fork" class="origin-tab px-3.5 py-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+            Forks ({projectStats.forkCount})
+          </button>
+        </div>
+
+        <label class="relative block w-full lg:w-80">
+          <span class="sr-only">Search projects</span>
+          <Icon name="search" class="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="project-search"
+            type="search"
+            placeholder="Search name, stack, topic..."
+            class="w-full pl-10 pr-4 py-2.5 bg-obsidian-200 border border-crimson-600/40 text-sm text-ink-primary placeholder:text-ink-muted font-mono focus:border-crimson-300 focus:outline-none"
+          />
+        </label>
+      </div>
+
+      <!-- Category chips -->
+      <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-white/8">
+        <span class="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink-muted mr-1">
+          Category:
+        </span>
+        <button type="button" data-category-filter="all" class="cat-chip px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] border border-crimson-400 bg-crimson-800/40 text-ink-primary cursor-pointer">
+          All
+        </button>
+        {categories.map((cat) => (
+          <button type="button" data-category-filter={cat} class="cat-chip px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] border border-white/12 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+            {cat}
+          </button>
+        ))}
+        <span id="project-count" class="ml-auto font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink-muted">
+          Showing {projects.length}
+        </span>
+      </div>
+    </div>
+
+    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+
+    <div id="projects-empty" class="hidden tactical-card p-12 text-center mt-8">
+      <p class="font-mono text-sm uppercase tracking-[0.14em] text-ink-primary mb-2">
+        No matching repositories
+      </p>
+      <p class="text-sm text-ink-secondary">
+        Try clearing your search query or switching category/origin filters.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const searchInput = document.getElementById('project-search') as HTMLInputElement | null;
+    const countEl = document.getElementById('project-count');
+    const emptyEl = document.getElementById('projects-empty');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const originTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-origin-filter]'));
+    const catChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+
+    const params = new URLSearchParams(window.location.search);
+    let activeOrigin = params.get('origin') || 'all';
+    let activeCategory = params.get('category') || 'all';
+
+    const setActiveStyles = () => {
+      originTabs.forEach((btn) => {
+        const active = btn.dataset.originFilter === activeOrigin;
+        btn.classList.toggle('border-crimson-400', active);
+        btn.classList.toggle('bg-crimson-800/45', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-white/15', !active);
+        btn.classList.toggle('bg-obsidian-200', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      });
+      catChips.forEach((btn) => {
+        const active = btn.dataset.categoryFilter === activeCategory;
+        btn.classList.toggle('border-crimson-400', active);
+        btn.classList.toggle('bg-crimson-800/40', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-white/12', !active);
+        btn.classList.toggle('bg-obsidian-200', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      });
+    };
+
+    const applyFilters = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchOrigin = activeOrigin === 'all' || card.dataset.origin === activeOrigin;
+        const matchCat = activeCategory === 'all' || card.dataset.category === activeCategory;
+        const matchQ = !q || (card.dataset.search || '').includes(q);
+        const show = matchOrigin && matchCat && matchQ;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      if (countEl) countEl.textContent = `Showing ${visible}`;
+      if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+      setActiveStyles();
+    };
+
+    originTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeOrigin = btn.dataset.originFilter || 'all';
+        applyFilters();
+      });
+    });
+
+    catChips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.categoryFilter || 'all';
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+    applyFilters();
+  </script>
+</BaseLayout>

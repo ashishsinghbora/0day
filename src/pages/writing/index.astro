@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+
+const entries = (await getCollection('writing')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+const categories = Array.from(new Set(entries.map((e) => e.data.category)));
+---
+
+<BaseLayout
+  backdrop="writing"
+  title="Technical Write-Ups — Ashish Singh Bora"
+  description="Engineering and cybersecurity research notes covering 2026 CVEs, supply-chain attacks, malware analysis, low-level storage, and dependency hardening."
+>
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-16">
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+    >
+      <Icon name="arrow-left" class="w-3.5 h-3.5" />
+      <span>Back to Home</span>
+    </a>
+
+    <SectionHeading
+      kicker="Research & Engineering // Lab Notes"
+      title="Technical Write-Ups"
+      subtitle="Engineering notes from my own repositories alongside public-advisory research on critical 2026 CVEs, supply-chain compromises, infostealers, and ransomware tradecraft."
+    />
+
+    <div class="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Filter write-ups by category">
+      <button type="button" data-writeup-filter="all" class="wu-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] border border-crimson-400 bg-crimson-800/45 text-ink-primary cursor-pointer">
+        All ({entries.length})
+      </button>
+      {categories.map((cat) => (
+        <button type="button" data-writeup-filter={cat} class="wu-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+          {cat} ({entries.filter((e) => e.data.category === cat).length})
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {entries.map((entry) => (
+        <a
+          href={withBase(`/writing/${entry.id}`)}
+          data-writeup-card
+          data-category={entry.data.category}
+          class="tactical-card p-7 flex flex-col group"
+        >
+          <div class="flex items-center justify-between gap-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-crimson-300 mb-3">
+            <span>{entry.data.category}</span>
+            <span class="text-ink-muted">{entry.data.date}</span>
+          </div>
+          <h2 class="text-xl font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-3">
+            {entry.data.title}
+          </h2>
+          <p class="text-sm text-ink-secondary leading-relaxed mb-5 flex-1">
+            {entry.data.summary}
+          </p>
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            {entry.data.tags.map((tag) => (
+              <span class="tactical-tag">{tag}</span>
+            ))}
+          </div>
+          <span class="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-crimson-300 mt-auto">
+            <span>Read Note ({entry.data.readTime})</span>
+            <Icon name="arrow-right" class="w-3.5 h-3.5" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-writeup-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-writeup-card]'));
+
+    const applyFilter = (cat: string) => {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.writeupFilter === cat;
+        btn.classList.toggle('border-crimson-400', active);
+        btn.classList.toggle('bg-crimson-800/45', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-white/15', !active);
+        btn.classList.toggle('bg-obsidian-200', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      });
+      cards.forEach((card) => {
+        const show = cat === 'all' || card.dataset.category === cat;
+        card.classList.toggle('hidden', !show);
+      });
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.writeupFilter || 'all'));
+    });
+  </script>
+</BaseLayout>

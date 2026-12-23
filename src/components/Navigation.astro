@@ -1,0 +1,163 @@
+---
+import { profile } from '@/data/profile';
+import { socialLinks } from '@/data/social';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const cleanPath = basePath && currentPath.startsWith(basePath)
+  ? currentPath.slice(basePath.length) || '/'
+  : currentPath;
+
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Write-Ups', href: '/writing' },
+  { label: 'About', href: '/#about' },
+  { label: 'Connect', href: '#connect' },
+];
+
+const isActive = (href: string) => {
+  if (href === '/') return cleanPath === '/' || cleanPath === '';
+  if (href.startsWith('/#') || href.startsWith('#')) return false;
+  return cleanPath.startsWith(href);
+};
+---
+
+<!-- Top-edge scroll progress bar -->
+<div
+  id="scroll-progress"
+  aria-hidden="true"
+  class="fixed top-0 left-0 h-[3px] w-0 z-[1200] bg-gradient-to-r from-crimson-600 via-crimson-400 to-crimson-300 shadow-[0_0_10px_rgba(165,0,43,0.75)] transition-[width] duration-75"
+></div>
+
+<!-- Hanging avatar badge (top-left, inspired by reference site) -->
+<a
+  href={withBase('/')}
+  aria-label={`${profile.name} — Home`}
+  class="fixed top-0 left-5 sm:left-8 z-[1100] flex items-center justify-center w-[62px] h-[68px] sm:w-[74px] sm:h-[80px] rounded-b-[24px] bg-obsidian-100/85 backdrop-blur-md border-x border-b border-crimson-600/45 shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:border-crimson-400/85 hover:translate-y-[5px] hover:shadow-[0_14px_34px_rgba(165,0,43,0.28)] transition-all duration-300 ease-out"
+>
+  {profile.avatarPath ? (
+    <img
+      src={withBase(profile.avatarPath)}
+      alt={profile.name}
+      width="48"
+      height="48"
+      loading="eager"
+      decoding="async"
+      class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover object-top border border-crimson-400/75 shadow-[0_0_16px_rgba(165,0,43,0.3)]"
+    />
+  ) : (
+    <span class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-crimson-400/70 bg-crimson-900/60 font-mono text-sm font-bold tracking-wider text-ink-primary">
+      {profile.monogram}
+    </span>
+  )}
+</a>
+
+<!-- Subtle desktop quick-nav pill (hidden on small screens; drawer handles all viewports) -->
+<nav
+  aria-label="Primary navigation"
+  class="hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1090] items-center gap-1 px-2 py-1.5 bg-obsidian-100/80 backdrop-blur-md border border-crimson-600/35"
+>
+  {navLinks.slice(0, 4).map((item) => (
+    <a
+      href={withBase(item.href)}
+      aria-current={isActive(item.href) ? 'page' : undefined}
+      class={`font-mono text-[0.7rem] uppercase tracking-[0.14em] px-3 py-1.5 transition-colors ${
+        isActive(item.href)
+          ? 'text-ink-primary bg-crimson-800/60 border border-crimson-400/60'
+          : 'text-ink-secondary hover:text-ink-primary border border-transparent'
+      }`}
+    >
+      {item.label}
+    </a>
+  ))}
+</nav>
+
+<!-- Floating circular hamburger trigger (top-right) -->
+<button
+  id="drawer-toggle"
+  type="button"
+  aria-label="Open navigation menu"
+  aria-expanded="false"
+  aria-controls="nav-drawer"
+  class="fixed top-5 right-5 sm:right-8 z-[1150] flex items-center justify-center w-12 h-12 rounded-full bg-obsidian-100/85 backdrop-blur-md border border-crimson-600/50 text-ink-primary hover:border-crimson-300 hover:bg-crimson-900/45 hover:scale-105 hover:shadow-[0_0_22px_rgba(165,0,43,0.38)] transition-all duration-200 cursor-pointer"
+>
+  <span id="drawer-icon-open"><Icon name="menu" class="w-5 h-5" /></span>
+  <span id="drawer-icon-close" class="hidden"><Icon name="x" class="w-5 h-5" /></span>
+</button>
+
+<!-- Backdrop -->
+<div
+  id="drawer-backdrop"
+  class="fixed inset-0 z-[1120] bg-black/70 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-250"
+  aria-hidden="true"
+></div>
+
+<!-- Slide-over right navigation drawer -->
+<aside
+  id="nav-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-label="Site navigation"
+  inert
+  class="fixed top-0 right-0 z-[1140] h-full w-full max-w-[350px] bg-obsidian-100/98 backdrop-blur-xl border-l border-crimson-600/40 shadow-[-16px_0_48px_rgba(0,0,0,0.75)] translate-x-full transition-transform duration-300 flex flex-col justify-between p-8 pt-24 overflow-y-auto"
+>
+  <div>
+    <div class="pb-6 mb-6 border-b border-crimson-600/30">
+      <p class="text-lg font-bold tracking-[0.08em] uppercase text-ink-primary">{profile.name}</p>
+      <p class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-crimson-300 mt-1">
+        {profile.role}
+      </p>
+    </div>
+
+    <ul class="space-y-2">
+      {navLinks.map((item) => (
+        <li>
+          <a
+            href={withBase(item.href)}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class={`drawer-link flex items-center justify-between px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] border transition-colors ${
+              isActive(item.href)
+                ? 'border-crimson-400/70 bg-crimson-800/35 text-ink-primary'
+                : 'border-white/5 text-ink-secondary hover:text-ink-primary hover:border-crimson-600/50 hover:bg-crimson-900/25'
+            }`}
+          >
+            <span>{item.label}</span>
+            <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-crimson-300" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="pt-6 mt-8 border-t border-crimson-600/30">
+    <p class="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted mb-3">
+      Channels
+    </p>
+    <div class="flex flex-wrap gap-2 mb-5">
+      {socialLinks.map((s) => (
+        <a
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={s.label}
+          class="flex items-center justify-center w-9 h-9 border border-crimson-600/40 bg-obsidian-200 text-ink-secondary hover:text-ink-primary hover:border-crimson-300 hover:-translate-y-[3px] hover:shadow-[0_6px_16px_rgba(165,0,43,0.28)] transition-all duration-200"
+        >
+          <Icon name={s.icon} class="w-4 h-4" />
+        </a>
+      ))}
+    </div>
+    <p class="font-mono text-[0.65rem] text-ink-muted tracking-[0.06em]">
+      © {new Date().getFullYear()} {profile.name}
+    </p>
+  </div>
+</aside>

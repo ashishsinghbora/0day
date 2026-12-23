@@ -1,0 +1,112 @@
+---
+import { profile } from '@/data/profile';
+import { socialLinks } from '@/data/social';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+---
+
+<footer id="connect" class="relative z-10 mt-16 border-t border-crimson-600/35 bg-obsidian-100/95">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
+      <!-- Identity column -->
+      <div class="lg:col-span-5 lg:pr-8 lg:border-r lg:border-crimson-600/25">
+        <div class="flex items-center gap-3 mb-4">
+          {profile.avatarPath ? (
+            <img
+              src={withBase(profile.avatarPath)}
+              alt={profile.name}
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+              class="w-11 h-11 rounded-full object-cover object-top border border-crimson-400/75 shadow-[0_0_16px_rgba(165,0,43,0.25)] shrink-0"
+            />
+          ) : (
+            <span class="flex items-center justify-center w-10 h-10 rounded-full border border-crimson-400/70 bg-crimson-900/50 font-mono text-xs font-bold text-ink-primary">
+              {profile.monogram}
+            </span>
+          )}
+          <div>
+            <p class="font-bold uppercase tracking-[0.08em] text-ink-primary">{profile.name}</p>
+            <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300">
+              {profile.location}
+            </p>
+          </div>
+        </div>
+        <div class="w-12 h-[2px] bg-crimson-400 mb-4" aria-hidden="true"></div>
+        <p class="text-sm text-ink-secondary leading-relaxed max-w-md">
+          Computer Science &amp; Engineering undergraduate building Linux tools, defensive security controls, and open-source software.
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div class="lg:col-span-2">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-ink-primary mb-2">
+          Navigate
+        </h3>
+        <div class="w-8 h-[1.5px] bg-crimson-400 mb-4" aria-hidden="true"></div>
+        <ul class="space-y-2.5 text-sm font-mono uppercase tracking-[0.08em]">
+          <li><a href={withBase('/')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Home</a></li>
+          <li><a href={withBase('/projects')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Projects</a></li>
+          <li><a href={withBase('/articles')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Articles</a></li>
+          <li><a href={withBase('/writing')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Write-Ups</a></li>
+        </ul>
+      </div>
+
+      <!-- Focus -->
+      <div class="lg:col-span-2">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-ink-primary mb-2">
+          Domains
+        </h3>
+        <div class="w-8 h-[1.5px] bg-crimson-400 mb-4" aria-hidden="true"></div>
+        <ul class="space-y-2.5 text-sm text-ink-secondary">
+          <li><a href={withBase('/projects?category=Systems+%26+Linux')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Linux &amp; Systems</a></li>
+          <li><a href={withBase('/projects?category=Cybersecurity')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Cybersecurity</a></li>
+          <li><a href={withBase('/projects?category=AI+%26+ML')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">AI &amp; ML</a></li>
+          <li><a href={withBase('/projects?category=Hardware+%26+EDA')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Hardware &amp; EDA</a></li>
+        </ul>
+      </div>
+
+      <!-- Connect -->
+      <div class="lg:col-span-3">
+        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-ink-primary mb-2">
+          Connect
+        </h3>
+        <div class="w-8 h-[1.5px] bg-crimson-400 mb-4" aria-hidden="true"></div>
+        <ul class="space-y-2.5 text-sm">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group inline-flex items-center gap-2.5 text-ink-secondary hover:text-ink-primary hover:translate-x-[3px] transition-all duration-200"
+              >
+                <Icon name={link.icon} class="w-4 h-4 text-crimson-300 group-hover:drop-shadow-[0_0_8px_rgba(194,24,56,0.75)] transition-all" />
+                <span>{link.label}</span>
+                <span class="font-mono text-[0.7rem] text-ink-muted">{link.username}</span>
+              </a>
+            </li>
+          ))}
+          {profile.email && (
+            <li>
+              <a
+                href={`mailto:${profile.email}`}
+                class="group inline-flex items-center gap-2.5 text-ink-secondary hover:text-ink-primary hover:translate-x-[3px] transition-all duration-200"
+              >
+                <Icon name="mail" class="w-4 h-4 text-crimson-300 group-hover:drop-shadow-[0_0_8px_rgba(194,24,56,0.75)] transition-all" />
+                <span>{profile.email}</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
+      <p>© {new Date().getFullYear()} {profile.name}</p>
+      <p>Built with Astro · TypeScript · Tailwind CSS</p>
+      <p>Static-First · Zero Trackers</p>
+    </div>
+  </div>
+</footer>

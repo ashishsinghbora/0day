@@ -1,0 +1,64 @@
+---
+interface Props {
+  variant?: 'home' | 'projects' | 'articles' | 'writing' | 'article';
+}
+
+const { variant = 'home' } = Astro.props;
+---
+
+<div class={`page-backdrop page-backdrop--${variant}`} aria-hidden="true">
+  {variant === 'home' && (
+    <>
+      <div class="bg-orb bg-orb--crimson-1"></div>
+      <div class="bg-orb bg-orb--crimson-2"></div>
+      <div class="bg-drift-grid"></div>
+    </>
+  )}
+
+  {variant === 'projects' && (
+    <>
+      <div class="bg-circuit-grid"></div>
+      <div class="bg-circuit-beam bg-circuit-beam--1"></div>
+      <div class="bg-circuit-beam bg-circuit-beam--2"></div>
+      <div class="bg-orb bg-orb--projects"></div>
+    </>
+  )}
+
+  {variant === 'articles' && (
+    <>
+      <div class="bg-aurora bg-aurora--1"></div>
+      <div class="bg-aurora bg-aurora--2"></div>
+      <div class="bg-editorial-lines"></div>
+    </>
+  )}
+
+  {variant === 'writing' && (
+    <>
+      <div class="bg-radar-sweep"></div>
+      <div class="bg-telemetry-dots"></div>
+      <svg class="bg-wave-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path
+          d="M0,110 C180,30 360,190 540,110 C720,30 900,190 1080,110 C1260,30 1350,140 1440,90"
+          fill="none"
+          stroke="rgba(194,24,56,0.22)"
+          stroke-width="1.5"
+        />
+        <path
+          d="M0,130 C210,195 390,45 600,120 C810,195 1020,45 1230,125 C1340,165 1400,115 1440,110"
+          fill="none"
+          stroke="rgba(165,0,43,0.14)"
+          stroke-width="1"
+          stroke-dasharray="6 8"
+        />
+      </svg>
+    </>
+  )}
+
+  {variant === 'article' && (
+    <>
+      <div class="bg-reading-spot"></div>
+      <div class="bg-corner-tick bg-corner-tick--tl"></div>
+      <div class="bg-corner-tick bg-corner-tick--tr"></div>
+    </>
+  )}
+</div>

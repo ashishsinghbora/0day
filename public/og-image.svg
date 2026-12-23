@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#020203"/>
+  <defs>
+    <radialGradient id="g1" cx="15%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#a5002b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#020203" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect x="56" y="56" width="1088" height="518" stroke="#700018" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="56" y="56" width="160" height="3" fill="#a5002b"/>
+  <text x="104" y="160" font-family="monospace" font-size="20" letter-spacing="5" fill="#c21838">ASHISH SINGH BORA // PORTFOLIO</text>
+  <text x="104" y="290" font-family="sans-serif" font-weight="700" font-size="76" fill="#ececec">Systems, Security</text>
+  <text x="104" y="382" font-family="sans-serif" font-weight="700" font-size="76" fill="none" stroke="#a5002b" stroke-width="2">&amp; Intelligent Software.</text>
+  <text x="104" y="472" font-family="monospace" font-size="20" fill="#a9a9aa">Computer Science &amp; Engineering · Uttarakhand, India</text>
+  <text x="104" y="520" font-family="monospace" font-size="17" fill="#7e7e82">github.com/ashishsinghbora · linkedin.com/in/ashishsinghbora · medium.com/@ashishsinghbora</text>
+</svg>

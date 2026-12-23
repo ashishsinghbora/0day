@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+import { articles } from '@/data/articles';
+
+const mediumCount = articles.filter((a) => a.platform === 'medium').length;
+const linkedinCount = articles.filter((a) => a.platform === 'linkedin').length;
+---
+
+<BaseLayout
+  backdrop="articles"
+  title="Articles & Writing — Ashish Singh Bora"
+  description="Published articles on Medium (verified via public RSS) and LinkedIn."
+>
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-16">
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+    >
+      <Icon name="arrow-left" class="w-3.5 h-3.5" />
+      <span>Back to Home</span>
+    </a>
+
+    <SectionHeading
+      kicker="Publications // External"
+      title="Articles & Writing"
+      subtitle="Articles published on Medium and LinkedIn covering systems, security, reinforcement learning, and software engineering."
+    />
+
+    <div class="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Filter articles by platform">
+      <button type="button" data-platform-filter="all" class="art-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] border border-crimson-400 bg-crimson-800/45 text-ink-primary cursor-pointer">
+        All ({articles.length})
+      </button>
+      <button type="button" data-platform-filter="medium" class="art-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+        Medium ({mediumCount})
+      </button>
+      <button type="button" data-platform-filter="linkedin" class="art-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer">
+        LinkedIn ({linkedinCount})
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {articles.map((article) => (
+        <ArticleCard article={article} />
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-article-card]'));
+
+    const applyPlatform = (platform: string) => {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.platformFilter === platform;
+        btn.classList.toggle('border-crimson-400', active);
+        btn.classList.toggle('bg-crimson-800/45', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-white/15', !active);
+        btn.classList.toggle('bg-obsidian-200', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      });
+      cards.forEach((card) => {
+        const show = platform === 'all' || card.dataset.platform === platform;
+        card.classList.toggle('hidden', !show);
+      });
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => applyPlatform(btn.dataset.platformFilter || 'all'));
+    });
+  </script>
+</BaseLayout>

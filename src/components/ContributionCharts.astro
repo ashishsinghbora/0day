@@ -1,0 +1,236 @@
+---
+import snapshot from '@/data/contributions-snapshot.json';
+
+const maxMonth = Math.max(...snapshot.monthly.map((m) => m.count), 1);
+const maxRepo = Math.max(...snapshot.topRepos.map((r) => r.commits), 1);
+const totalMix =
+  snapshot.totals.commits +
+  snapshot.totals.prs +
+  snapshot.totals.issues +
+  snapshot.totals.reviews;
+
+const mixItems = [
+  { label: 'Commits', count: snapshot.totals.commits, color: 'bg-crimson-400', pct: (snapshot.totals.commits / totalMix) * 100 },
+  { label: 'Issues', count: snapshot.totals.issues, color: 'bg-crimson-300', pct: (snapshot.totals.issues / totalMix) * 100 },
+  { label: 'Pull Requests', count: snapshot.totals.prs, color: 'bg-rose-400', pct: (snapshot.totals.prs / totalMix) * 100 },
+  { label: 'Code Reviews', count: snapshot.totals.reviews, color: 'bg-amber-400', pct: (snapshot.totals.reviews / totalMix) * 100 },
+];
+
+const levelColors = [
+  'bg-obsidian-300/80 border-white/5',
+  'bg-crimson-800/80 border-crimson-700/60',
+  'bg-crimson-600/85 border-crimson-500/60',
+  'bg-crimson-400/90 border-crimson-300/60',
+  'bg-rose-400 border-rose-200/80 shadow-[0_0_8px_rgba(251,113,133,0.55)]',
+];
+
+const monthLabel = (ym: string) => {
+  const [y, m] = ym.split('-');
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${names[Number(m) - 1] ?? m} '${y.slice(2)}`;
+};
+---
+
+<div class="space-y-6 reveal">
+  <!-- KPI Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        1-Year Contributions
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums" data-count-to={snapshot.totalContributions}>
+        {snapshot.totalContributions.toLocaleString()}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">Verified via GitHub GraphQL</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        External Merged PRs
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums" data-count-to={snapshot.totals.externalMergedPRs}>
+        {snapshot.totals.externalMergedPRs}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">+{snapshot.totals.externalOpenPRs} open · {snapshot.totals.externalRepos} external repos</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        Longest Streak
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums">
+        <span data-count-to={snapshot.streaks.longest}>{snapshot.streaks.longest}</span>
+        <span class="text-base font-mono text-ink-muted font-normal"> days</span>
+      </p>
+      <p class="text-xs text-ink-muted mt-1">{snapshot.streaks.activeDays} active days logged</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        Peak Day Output
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums" data-count-to={snapshot.streaks.busiestDay.count}>
+        {snapshot.streaks.busiestDay.count}
+      </p>
+      <p class="text-xs text-ink-muted mt-1 font-mono">{snapshot.streaks.busiestDay.date}</p>
+    </div>
+  </div>
+
+  <!-- 53-week Heatmap -->
+  <div class="tactical-card p-6 sm:p-7">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-crimson-300">
+          Telemetry // Heatmap
+        </p>
+        <h3 class="text-lg sm:text-xl font-bold text-ink-primary mt-0.5">
+          53-Week Contribution Matrix
+        </h3>
+      </div>
+      <div class="flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink-muted">
+        <span>Less</span>
+        {levelColors.map((cls) => (
+          <span class={`w-3 h-3 border ${cls}`} aria-hidden="true"></span>
+        ))}
+        <span>More</span>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto pb-2" style="scrollbar-width: thin; scrollbar-color: rgba(165,0,43,0.55) #070708;">
+      <div class="inline-flex gap-[4px] min-w-max" role="img" aria-label={`GitHub contribution heatmap showing ${snapshot.totalContributions} contributions over the past 53 weeks`}>
+        {snapshot.weeks.map((week, wi) => (
+          <div class="flex flex-col gap-[4px]">
+            {week.map((day) => (
+              <span
+                class={`contrib-cell w-[12px] h-[12px] border transition-transform duration-150 hover:scale-150 hover:z-10 ${levelColors[day.l] ?? levelColors[0]}`}
+                title={`${day.d}: ${day.c} contribution${day.c === 1 ? '' : 's'}`}
+                style={`--cell-delay: ${Math.min(wi * 10, 480)}ms;`}
+              ></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-white/8 font-mono text-[0.65rem] text-ink-muted">
+      <span>Snapshot captured {snapshot.fetchedAt} from public GitHub GraphQL API</span>
+      <a
+        href="https://github.com/ashishsinghbora"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-crimson-300 hover:text-ink-primary transition-colors"
+      >
+        github.com/ashishsinghbora ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Contribution Mix + Monthly Bars + Top Repos -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Monthly Activity + Contribution Mix -->
+    <div class="lg:col-span-6 flex flex-col gap-6">
+      <div class="tactical-card p-6 sm:p-7">
+        <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+          Signal // Cadence
+        </p>
+        <h3 class="text-lg font-bold text-ink-primary mb-5">Monthly Contribution Volume</h3>
+
+        <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 sm:gap-2 items-end h-[170px] pt-6">
+          {snapshot.monthly.map((m, idx) => {
+            const pct = m.count > 0 ? Math.max(4, Math.round((m.count / maxMonth) * 100)) : 2;
+            return (
+              <div class="flex flex-col items-center justify-end h-full group" title={`${monthLabel(m.month)}: ${m.count}`}>
+                <span class="font-mono text-[0.55rem] text-ink-muted mb-1 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
+                  {m.count}
+                </span>
+                <div
+                  class={`chart-bar-y w-full transition-all duration-500 ${
+                    m.count > 0
+                      ? 'bg-gradient-to-t from-crimson-700 via-crimson-400 to-rose-400 group-hover:shadow-[0_0_12px_rgba(194,24,56,0.65)]'
+                      : 'bg-white/8'
+                  }`}
+                  style={`height: ${pct}%; --bar-delay: ${idx * 45}ms;`}
+                ></div>
+              </div>
+            );
+          })}
+        </div>
+        <div class="flex items-center justify-between font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink-muted mt-2.5 pt-2 border-t border-white/8">
+          <span>{monthLabel(snapshot.monthly[0].month)}</span>
+          <span>{monthLabel(snapshot.monthly[Math.floor(snapshot.monthly.length / 2)].month)}</span>
+          <span>{monthLabel(snapshot.monthly[snapshot.monthly.length - 1].month)}</span>
+        </div>
+      </div>
+
+      <div class="tactical-card p-6 sm:p-7">
+        <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+          Signal // Breakdown
+        </p>
+        <h3 class="text-lg font-bold text-ink-primary mb-4">Contribution Mix</h3>
+
+        <div class="flex h-3 w-full overflow-hidden border border-white/10 bg-obsidian-200 mb-5">
+          {mixItems.map((item) => (
+            <div
+              class={`chart-bar-x ${item.color}`}
+              style={`width: ${item.pct.toFixed(1)}%;`}
+              title={`${item.label}: ${item.count} (${item.pct.toFixed(1)}%)`}
+            ></div>
+          ))}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          {mixItems.map((item) => (
+            <div class="flex items-center justify-between p-2.5 border border-white/8 bg-obsidian-200/60">
+              <span class="inline-flex items-center gap-2 text-xs text-ink-secondary">
+                <span class={`w-2.5 h-2.5 ${item.color}`} aria-hidden="true"></span>
+                {item.label}
+              </span>
+              <span class="font-mono text-xs font-semibold text-ink-primary tabular-nums">
+                {item.count}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Top Commit Repositories -->
+    <div class="lg:col-span-6 tactical-card p-6 sm:p-7 flex flex-col">
+      <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+        Signal // Where I Ship
+      </p>
+      <h3 class="text-lg font-bold text-ink-primary mb-5">Top Commit Repositories (1Y)</h3>
+
+      <ul class="space-y-3 flex-1">
+        {snapshot.topRepos.slice(0, 10).map((repo, idx) => {
+          const pct = Math.max(4, Math.round((repo.commits / maxRepo) * 100));
+          return (
+            <li>
+              <a
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block group"
+              >
+                <div class="flex items-center justify-between gap-3 mb-1">
+                  <span class="font-mono text-xs text-ink-secondary group-hover:text-ink-primary truncate transition-colors">
+                    {repo.name}
+                  </span>
+                  <span class="font-mono text-xs text-crimson-300 tabular-nums shrink-0">
+                    {repo.commits}
+                  </span>
+                </div>
+                <div class="h-2 w-full bg-obsidian-300/90 border border-white/5 overflow-hidden">
+                  <div
+                    class="chart-bar-x h-full bg-gradient-to-r from-crimson-700 via-crimson-400 to-rose-400 group-hover:brightness-125 transition-all"
+                    style={`width: ${pct}%; --bar-delay: ${idx * 45}ms;`}
+                  ></div>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</div>
