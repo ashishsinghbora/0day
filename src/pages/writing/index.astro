@@ -44,12 +44,12 @@ const categories = Array.from(new Set(entries.map((e) => e.data.category)));
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {entries.map((entry) => (
+      {entries.map((entry, idx) => (
         <a
           href={withBase(`/writing/${entry.id}`)}
           data-writeup-card
           data-category={entry.data.category}
-          class="tactical-card p-7 flex flex-col group"
+          class={`tactical-card p-7 flex flex-col group ${idx === 0 ? 'md:col-span-2 lg:col-span-3 tactical-card-featured' : ''}`}
         >
           <div class="flex items-center justify-between gap-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-crimson-300 mb-3">
             <span>{entry.data.category}</span>

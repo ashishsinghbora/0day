@@ -132,7 +132,7 @@ export const profile: ProfileConfig = {
           'https://www.linkedin.com/in/ashishsinghbora/overlay/Certifications/370131922/treasury/?profileId=ACoAAEPpy0EB2KSewBJ_HVZv0rORCrAc_lfe6P4',
         skillsUrl:
           'https://www.linkedin.com/in/ashishsinghbora/overlay/370131922/skill-associations-details/?associationType=certifications',
-        imageNote: 'Certificate scan (1000073103.jpg) hosted on LinkedIn treasury.',
+        imageNote: 'Verified on LinkedIn Certifications (sign-in required for document view).',
       },
       {
         title: 'Introduction to Generative AI',

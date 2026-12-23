@@ -45,9 +45,11 @@ const rules: Array<[RegExp, string]> = [
 ];
 
 const matched = rules.find(([re]) => re.test(lower))?.[1];
+const brightIcons = new Set(['postgresql', 'githubactions', 'opencv', 'sqlalchemy', 'rclone', 'dependabot', 'git']);
+const needsBoost = matched ? brightIcons.has(matched) : false;
 ---
 
-{matched ? (
+{matched && matched !== 'sqlalchemy' ? (
   <img
     src={withBase(`/images/tech/${matched}.svg`)}
     alt=""
@@ -56,8 +58,8 @@ const matched = rules.find(([re]) => re.test(lower))?.[1];
     height="14"
     loading="lazy"
     decoding="async"
-    class="w-3.5 h-3.5 shrink-0 object-contain"
+    class={`w-3.5 h-3.5 shrink-0 object-contain ${needsBoost ? 'brightness-150 saturate-125' : ''}`}
   />
 ) : (
-  <span class="w-1.5 h-1.5 bg-crimson-400/80 shrink-0" aria-hidden="true"></span>
+  <span class="w-1.5 h-1.5 bg-crimson-400/90 shrink-0" aria-hidden="true"></span>
 )}

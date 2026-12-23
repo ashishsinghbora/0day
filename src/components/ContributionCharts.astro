@@ -11,24 +11,38 @@ const totalMix =
 
 const mixItems = [
   { label: 'Commits', count: snapshot.totals.commits, color: 'bg-crimson-400', pct: (snapshot.totals.commits / totalMix) * 100 },
-  { label: 'Issues', count: snapshot.totals.issues, color: 'bg-crimson-300', pct: (snapshot.totals.issues / totalMix) * 100 },
-  { label: 'Pull Requests', count: snapshot.totals.prs, color: 'bg-rose-400', pct: (snapshot.totals.prs / totalMix) * 100 },
+  { label: 'Issues', count: snapshot.totals.issues, color: 'bg-sky-400', pct: (snapshot.totals.issues / totalMix) * 100 },
+  { label: 'Pull Requests', count: snapshot.totals.prs, color: 'bg-emerald-400', pct: (snapshot.totals.prs / totalMix) * 100 },
   { label: 'Code Reviews', count: snapshot.totals.reviews, color: 'bg-amber-400', pct: (snapshot.totals.reviews / totalMix) * 100 },
 ];
 
+const otherEvents = Math.max(0, snapshot.totalContributions - totalMix);
+
 const levelColors = [
   'bg-obsidian-300/80 border-white/5',
-  'bg-crimson-800/80 border-crimson-700/60',
-  'bg-crimson-600/85 border-crimson-500/60',
-  'bg-crimson-400/90 border-crimson-300/60',
-  'bg-rose-400 border-rose-200/80 shadow-[0_0_8px_rgba(251,113,133,0.55)]',
+  'bg-crimson-800/85 border-crimson-700/65',
+  'bg-crimson-600/90 border-crimson-500/65',
+  'bg-crimson-400 border-crimson-300/70',
+  'bg-rose-400 border-rose-200/85 shadow-[0_0_8px_rgba(251,113,133,0.55)]',
 ];
 
+const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (ym: string) => {
   const [y, m] = ym.split('-');
-  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${names[Number(m) - 1] ?? m} '${y.slice(2)}`;
+  return `${shortMonths[Number(m) - 1] ?? m} '${y.slice(2)}`;
 };
+
+// Build month header positions across the 53 weeks
+let lastSeenMonth = '';
+const weekMonthLabels = snapshot.weeks.map((week) => {
+  const firstDate = week[0]?.d ?? '';
+  const m = firstDate.slice(5, 7);
+  if (m && m !== lastSeenMonth) {
+    lastSeenMonth = m;
+    return shortMonths[Number(m) - 1] ?? '';
+  }
+  return '';
+});
 ---
 
 <div class="space-y-6 reveal">
@@ -97,18 +111,39 @@ const monthLabel = (ym: string) => {
     </div>
 
     <div class="overflow-x-auto pb-2" style="scrollbar-width: thin; scrollbar-color: rgba(165,0,43,0.55) #070708;">
-      <div class="inline-flex gap-[4px] min-w-max" role="img" aria-label={`GitHub contribution heatmap showing ${snapshot.totalContributions} contributions over the past 53 weeks`}>
-        {snapshot.weeks.map((week, wi) => (
-          <div class="flex flex-col gap-[4px]">
-            {week.map((day) => (
-              <span
-                class={`contrib-cell w-[12px] h-[12px] border transition-transform duration-150 hover:scale-150 hover:z-10 ${levelColors[day.l] ?? levelColors[0]}`}
-                title={`${day.d}: ${day.c} contribution${day.c === 1 ? '' : 's'}`}
-                style={`--cell-delay: ${Math.min(wi * 10, 480)}ms;`}
-              ></span>
+      <div class="min-w-[720px] w-full flex gap-2" role="img" aria-label={`GitHub contribution heatmap showing ${snapshot.totalContributions} contributions over the past 53 weeks`}>
+        <!-- Weekday labels -->
+        <div class="grid grid-rows-7 gap-[4px] pt-5 pb-0.5 shrink-0 font-mono text-[0.58rem] uppercase text-ink-muted leading-none items-center pr-1">
+          <span></span>
+          <span>Mon</span>
+          <span></span>
+          <span>Wed</span>
+          <span></span>
+          <span>Fri</span>
+          <span></span>
+        </div>
+
+        <!-- Full-width 53-week columns -->
+        <div class="flex-1 min-w-0">
+          <div class="grid gap-[3px] mb-1.5 font-mono text-[0.58rem] uppercase text-ink-muted leading-none" style={`grid-template-columns: repeat(${snapshot.weeks.length}, minmax(0, 1fr));`}>
+            {weekMonthLabels.map((lbl) => (
+              <span class="truncate">{lbl}</span>
             ))}
           </div>
-        ))}
+          <div class="grid gap-[3px]" style={`grid-template-columns: repeat(${snapshot.weeks.length}, minmax(0, 1fr));`}>
+            {snapshot.weeks.map((week, wi) => (
+              <div class="grid grid-rows-7 gap-[3px]">
+                {week.map((day) => (
+                  <span
+                    class={`contrib-cell block w-full aspect-square border transition-transform duration-150 hover:scale-125 hover:z-10 ${levelColors[day.l] ?? levelColors[0]}`}
+                    title={`${day.d}: ${day.c} contribution${day.c === 1 ? '' : 's'}`}
+                    style={`--cell-delay: ${Math.min(wi * 8, 360)}ms;`}
+                  ></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -137,10 +172,10 @@ const monthLabel = (ym: string) => {
 
         <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5 sm:gap-2 items-end h-[170px] pt-6">
           {snapshot.monthly.map((m, idx) => {
-            const pct = m.count > 0 ? Math.max(8, Math.round(Math.sqrt(m.count / maxMonth) * 100)) : 2;
+            const pct = m.count > 0 ? Math.max(10, Math.round(Math.sqrt(m.count / maxMonth) * 100)) : 2;
             return (
               <div class="flex flex-col items-center justify-end h-full group" title={`${monthLabel(m.month)}: ${m.count} contributions`}>
-                <span class={`font-mono text-[0.55rem] mb-1 transition-opacity tabular-nums ${m.count === maxMonth ? 'text-crimson-300 opacity-100' : 'text-ink-muted opacity-0 group-hover:opacity-100'}`}>
+                <span class={`font-mono text-[0.6rem] mb-1 transition-opacity tabular-nums whitespace-nowrap ${m.count === maxMonth ? 'text-ink-primary font-semibold opacity-100' : 'text-ink-secondary opacity-0 group-hover:opacity-100'}`}>
                   {m.count}
                 </span>
                 <div
@@ -149,20 +184,20 @@ const monthLabel = (ym: string) => {
                       ? 'bg-gradient-to-t from-crimson-700 via-crimson-400 to-rose-400 group-hover:shadow-[0_0_12px_rgba(194,24,56,0.65)]'
                       : 'bg-white/8'
                   }`}
-                  style={`height: ${pct}%; --bar-delay: ${idx * 35}ms;`}
+                  style={`height: ${pct}%; --bar-delay: ${idx * 30}ms;`}
                 ></div>
               </div>
             );
           })}
         </div>
-        <p class="font-mono text-[0.58rem] text-ink-muted/80 mt-2">
-          Sqrt-scaled height for legibility; exact counts shown on hover.
-        </p>
         <div class="flex items-center justify-between font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink-muted mt-2.5 pt-2 border-t border-white/8">
           <span>{monthLabel(snapshot.monthly[0].month)}</span>
           <span>{monthLabel(snapshot.monthly[Math.floor(snapshot.monthly.length / 2)].month)}</span>
           <span>{monthLabel(snapshot.monthly[snapshot.monthly.length - 1].month)}</span>
         </div>
+        <p class="font-mono text-[0.6rem] text-ink-muted mt-2">
+          Sqrt-scaled height for legibility; hover any bar for exact monthly count.
+        </p>
       </div>
 
       <div class="tactical-card p-6 sm:p-7">
@@ -194,6 +229,11 @@ const monthLabel = (ym: string) => {
             </div>
           ))}
         </div>
+        {otherEvents > 0 && (
+          <p class="font-mono text-[0.6rem] text-ink-muted mt-3">
+            {totalMix.toLocaleString()} public itemized events shown (+{otherEvents} private/restricted or other GitHub events in {snapshot.totalContributions.toLocaleString()} total).
+          </p>
+        )}
       </div>
     </div>
 

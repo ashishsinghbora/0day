@@ -78,16 +78,12 @@ const statusClass = statusColors[project.status] ?? 'border-crimson-600/40 text-
     {project.name}
   </h3>
 
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted mb-3">
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted mb-3">
     {project.language && project.language !== 'Unknown' && (
-      <>
-        <span>{project.language}</span>
-        <span aria-hidden="true">·</span>
-      </>
+      <span class="after:content-['·'] after:ml-2.5 after:text-ink-muted/60">{project.language}</span>
     )}
-    <span>{project.category}</span>
-    <span aria-hidden="true">·</span>
-    <span>Updated {project.updated}</span>
+    <span class="whitespace-nowrap after:content-['·'] after:ml-2.5 after:text-ink-muted/60">{project.category}</span>
+    <span class="whitespace-nowrap">Updated {project.updated}</span>
   </div>
 
   {project.parentNote && (

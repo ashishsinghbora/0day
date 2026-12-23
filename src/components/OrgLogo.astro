@@ -17,13 +17,15 @@ const sizeMap = {
 };
 const sizeClass = sizeMap[size];
 const label = alt ?? `${owner.split('/')[0]} logo`;
+const lightSurface = new Set(['pola-rs', 'coloredcow', 'fossasia', 'google', 'jesseduffield']);
+const surfaceClass = lightSurface.has(key) ? 'bg-slate-100' : 'bg-obsidian-300';
 ---
 
 <span
-  class={`inline-flex items-center justify-center shrink-0 ${sizeClass} rounded-[6px] overflow-hidden border border-white/15 bg-white/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.45)] group-hover:border-crimson-400/65 transition-colors`}
+  class={`inline-flex items-center justify-center shrink-0 ${sizeClass} rounded-[6px] overflow-hidden border border-white/15 ${surfaceClass} shadow-[0_2px_10px_rgba(0,0,0,0.45)] group-hover:border-crimson-400/65 transition-colors`}
 >
   {key === 'google' ? (
-    <span class="w-full h-full flex items-center justify-center bg-white p-1.5">
+    <span class="w-full h-full flex items-center justify-center bg-slate-100 p-1.5">
       <svg viewBox="0 0 24 24" class="w-full h-full" aria-label={label} role="img">
         <path
           fill="#4285F4"
