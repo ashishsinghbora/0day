@@ -45,8 +45,13 @@ const rules: Array<[RegExp, string]> = [
 ];
 
 const matched = rules.find(([re]) => re.test(lower))?.[1];
-const brightIcons = new Set(['postgresql', 'githubactions', 'opencv', 'sqlalchemy', 'rclone', 'dependabot', 'git']);
-const needsBoost = matched ? brightIcons.has(matched) : false;
+const brightIcons = new Set(['githubactions', 'opencv', 'rclone', 'dependabot', 'git']);
+const extraBrightIcons = new Set(['postgresql', 'githubpages']);
+const boostClass = matched && extraBrightIcons.has(matched)
+  ? 'brightness-[2.1] saturate-150'
+  : matched && brightIcons.has(matched)
+    ? 'brightness-150 saturate-125'
+    : '';
 ---
 
 {matched && matched !== 'sqlalchemy' ? (
@@ -58,7 +63,7 @@ const needsBoost = matched ? brightIcons.has(matched) : false;
     height="14"
     loading="lazy"
     decoding="async"
-    class={`w-3.5 h-3.5 shrink-0 object-contain ${needsBoost ? 'brightness-150 saturate-125' : ''}`}
+    class={`w-3.5 h-3.5 shrink-0 object-contain ${boostClass}`}
   />
 ) : (
   <span class="w-1.5 h-1.5 bg-crimson-400/90 shrink-0" aria-hidden="true"></span>

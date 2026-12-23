@@ -65,17 +65,16 @@ export const articles: ArticleEntry[] = [
     tags: ['Productivity', 'Focus'],
     verified: true,
   },
-  // LinkedIn articles (from Ashish's LinkVault profile.json; add direct Pulse URLs when ready)
+  // LinkedIn articles (links open the LinkedIn Articles feed on Ashish's profile)
   {
     id: 'li-osint-tools',
     title: 'Top 10 OSINT Tools for Effective Information Gathering',
     platform: 'linkedin',
     publishedDate: '',
     excerpt: 'Overview of open-source intelligence tools for structured research and verification.',
-    url: 'https://www.linkedin.com/in/ashishsinghbora/',
+    url: 'https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/',
     tags: ['Cybersecurity', 'OSINT'],
     verified: false,
-    note: 'Direct LinkedIn article URL pending manual confirmation.',
   },
   {
     id: 'li-dev-edge-2026',
@@ -83,10 +82,9 @@ export const articles: ArticleEntry[] = [
     platform: 'linkedin',
     publishedDate: '',
     excerpt: 'Notes on developer tooling, ecosystems, and language trends.',
-    url: 'https://www.linkedin.com/in/ashishsinghbora/',
+    url: 'https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/',
     tags: ['Software Engineering', 'Tooling'],
     verified: false,
-    note: 'Direct LinkedIn article URL pending manual confirmation.',
   },
   {
     id: 'li-tech-intel-jan-2026',
@@ -94,10 +92,9 @@ export const articles: ArticleEntry[] = [
     platform: 'linkedin',
     publishedDate: 'Jan 24, 2026',
     excerpt: 'Curated digest of notable technology developments.',
-    url: 'https://www.linkedin.com/in/ashishsinghbora/',
+    url: 'https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/',
     tags: ['Tech Digest'],
     verified: false,
-    note: 'Direct LinkedIn article URL pending manual confirmation.',
   },
   {
     id: 'li-blockchain-path',
@@ -105,10 +102,9 @@ export const articles: ArticleEntry[] = [
     platform: 'linkedin',
     publishedDate: '',
     excerpt: 'A structured guide to understanding blockchain fundamentals.',
-    url: 'https://www.linkedin.com/in/ashishsinghbora/',
+    url: 'https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/',
     tags: ['Blockchain', 'Learning'],
     verified: false,
-    note: 'Direct LinkedIn article URL pending manual confirmation.',
   },
   {
     id: 'li-ai-future',
@@ -116,9 +112,8 @@ export const articles: ArticleEntry[] = [
     platform: 'linkedin',
     publishedDate: '',
     excerpt: 'Reflections on near-term AI trajectories and practical implications.',
-    url: 'https://www.linkedin.com/in/ashishsinghbora/',
+    url: 'https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/',
     tags: ['AI/ML'],
     verified: false,
-    note: 'Direct LinkedIn article URL pending manual confirmation.',
   },
 ];

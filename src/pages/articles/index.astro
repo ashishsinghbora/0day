@@ -42,10 +42,41 @@ const linkedinCount = articles.filter((a) => a.platform === 'linkedin').length;
       </button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
       {articles.map((article) => (
         <ArticleCard article={article} />
       ))}
+    </div>
+
+    <div class="tactical-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+          Full Publication Feeds
+        </p>
+        <p class="text-sm text-ink-secondary">
+          Browse complete article histories directly on Medium or LinkedIn (sign-in may be required for LinkedIn posts).
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a
+          href="https://medium.com/@ashishsinghbora"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary-sharp text-[0.7rem] py-2.5 px-4"
+        >
+          <Icon name="medium" class="w-3.5 h-3.5" />
+          <span>Medium Profile</span>
+        </a>
+        <a
+          href="https://www.linkedin.com/in/ashishsinghbora/recent-activity/articles/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost-sharp text-[0.7rem] py-2.5 px-4"
+        >
+          <Icon name="linkedin" class="w-3.5 h-3.5" />
+          <span>LinkedIn Articles</span>
+        </a>
+      </div>
     </div>
   </section>
 
