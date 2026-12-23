@@ -1,0 +1,175 @@
+---
+import { monkeytypeStats as mt } from '@/data/monkeytype';
+import Icon from './Icon.astro';
+
+const maxWpm = mt.peakWpm;
+---
+
+<div class="space-y-6 reveal">
+  <!-- KPI Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="tactical-card tactical-card-featured p-5 sm:p-6">
+      <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-amber-300 mb-1.5">
+        Highest WPM
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums">
+        <span data-count-to={mt.peakWpm}>{mt.peakWpm}</span>
+        <span class="text-sm font-mono text-ink-muted font-normal"> wpm</span>
+      </p>
+      <p class="text-xs text-ink-muted mt-1">{mt.peakMode}</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        60s Leaderboard
+      </p>
+      <p class="text-2xl sm:text-3xl font-bold text-ink-primary tabular-nums">
+        {mt.leaderboards[0].percentile}
+      </p>
+      <p class="text-xs text-ink-muted mt-1 font-mono">Global {mt.leaderboards[0].rank}</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        15s Leaderboard
+      </p>
+      <p class="text-2xl sm:text-3xl font-bold text-ink-primary tabular-nums">
+        {mt.leaderboards[1].percentile}
+      </p>
+      <p class="text-xs text-ink-muted mt-1 font-mono">Global {mt.leaderboards[1].rank}</p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
+        Tests Completed
+      </p>
+      <p class="text-3xl sm:text-4xl font-bold text-ink-primary tabular-nums" data-count-to={mt.testsCompleted}>
+        {mt.testsCompleted.toLocaleString()}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">{mt.completionRate} rate · {mt.totalTimeTyping}</p>
+    </div>
+  </div>
+
+  <!-- Personal Bests Matrix -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Time Mode -->
+    <div class="tactical-card p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-amber-300">
+            Monkeytype // Time Mode
+          </p>
+          <h3 class="text-lg font-bold text-ink-primary mt-0.5">English Time Personal Bests</h3>
+        </div>
+        <span class="font-mono text-[0.64rem] uppercase tracking-[0.12em] px-2.5 py-1 border border-amber-400/45 bg-amber-950/30 text-amber-300">
+          Lvl {mt.level}
+        </span>
+      </div>
+
+      <ul class="space-y-4">
+        {mt.timePBs.map((pb, idx) => {
+          const pct = Math.round((pb.wpm / maxWpm) * 100);
+          return (
+            <li>
+              <div class="flex items-baseline justify-between gap-3 mb-1.5">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-ink-primary w-12">
+                    {pb.label}
+                  </span>
+                  <span class="font-mono text-[0.68rem] text-ink-muted">
+                    {pb.acc}% acc · {pb.con}% con
+                  </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono text-sm font-bold text-amber-300 tabular-nums">
+                    {pb.wpm} WPM
+                  </span>
+                  <span class="hidden sm:inline font-mono text-[0.62rem] text-ink-muted">
+                    {pb.date}
+                  </span>
+                </div>
+              </div>
+              <div class="h-2 w-full bg-obsidian-300/90 border border-white/5 overflow-hidden">
+                <div
+                  class="chart-bar-x h-full bg-gradient-to-r from-crimson-600 via-crimson-400 to-amber-400"
+                  style={`width: ${pct}%; --bar-delay: ${idx * 60}ms;`}
+                ></div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <!-- Word Mode -->
+    <div class="tactical-card p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-amber-300">
+            Monkeytype // Word Mode
+          </p>
+          <h3 class="text-lg font-bold text-ink-primary mt-0.5">English Word Personal Bests</h3>
+        </div>
+        <span class="font-mono text-[0.64rem] text-ink-muted">{mt.totalXp} XP</span>
+      </div>
+
+      <ul class="space-y-4">
+        {mt.wordPBs.map((pb, idx) => {
+          const pct = Math.round((pb.wpm / maxWpm) * 100);
+          return (
+            <li>
+              <div class="flex items-baseline justify-between gap-3 mb-1.5">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-ink-primary w-20">
+                    {pb.label}
+                  </span>
+                  <span class="font-mono text-[0.68rem] text-ink-muted">
+                    {pb.acc}% acc · {pb.con}% con
+                  </span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono text-sm font-bold text-amber-300 tabular-nums">
+                    {pb.wpm} WPM
+                  </span>
+                  <span class="hidden sm:inline font-mono text-[0.62rem] text-ink-muted">
+                    {pb.date}
+                  </span>
+                </div>
+              </div>
+              <div class="h-2 w-full bg-obsidian-300/90 border border-white/5 overflow-hidden">
+                <div
+                  class="chart-bar-x h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300"
+                  style={`width: ${pct}%; --bar-delay: ${idx * 60}ms;`}
+                ></div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Hardware & Verification Footer Strip -->
+  <div class="tactical-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.68rem] text-ink-secondary">
+      <span><strong class="text-ink-primary">Avg:</strong> {mt.avgWpm} WPM ({mt.avgAcc}% acc)</span>
+      <span><strong class="text-ink-primary">Last 10:</strong> {mt.avgWpmLast10} WPM ({mt.avgAccLast10}% acc)</span>
+      <span><strong class="text-ink-primary">Gain:</strong> {mt.speedDeltaPerHour}</span>
+      <span><strong class="text-ink-primary">Words:</strong> ~{mt.estimatedWordsTyped.toLocaleString()}</span>
+      <span><strong class="text-ink-primary">Keyboard:</strong> {mt.keyboard}</span>
+    </div>
+    <a
+      href={mt.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3.5 py-2 border border-amber-400/55 bg-amber-950/30 text-amber-200 hover:bg-amber-900/45 hover:border-amber-300 transition-colors shrink-0"
+    >
+      <span>Verify Profile</span>
+      <Icon name="external-link" class="w-3.5 h-3.5" />
+    </a>
+  </div>
+
+  <p class="font-mono text-[0.6rem] text-ink-muted">
+    Verified read-only snapshot captured {mt.capturedAt} from {mt.profileUrl} (all-time English leaderboards). Joined {mt.joined}.
+  </p>
+</div>

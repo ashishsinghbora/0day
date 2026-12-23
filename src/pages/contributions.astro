@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import ContributionCharts from '@/components/ContributionCharts.astro';
+import MonkeytypeStats from '@/components/MonkeytypeStats.astro';
 import OrgLogo from '@/components/OrgLogo.astro';
 import Icon from '@/components/Icon.astro';
 import { withBase } from '@/utils/url';
@@ -42,9 +43,19 @@ const contribKindColor: Record<string, string> = {
       <ContributionCharts />
     </div>
 
+    <!-- Monkeytype Typing Matrix -->
+    <section id="typing">
+      <SectionHeading
+        kicker="02 // Typing Telemetry"
+        title="Monkeytype Matrix"
+        subtitle="Verified personal bests, accuracy, and all-time English leaderboard percentiles from my public Monkeytype profile."
+      />
+      <MonkeytypeStats />
+    </section>
+
     <section id="external">
       <SectionHeading
-        kicker="02 // External Impact"
+        kicker="03 // External Impact"
         title="Open-Source & Org Contributions"
         subtitle="Every PR, security disclosure, bug report, and org membership linked directly to its live GitHub reference."
       />

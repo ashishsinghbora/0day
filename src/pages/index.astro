@@ -17,6 +17,7 @@ import {
   securityDisclosureHighlight,
 } from '@/data/contributions';
 import contribSnapshot from '@/data/contributions-snapshot.json';
+import { monkeytypeStats } from '@/data/monkeytype';
 
 const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
 const topContributions = externalContributions.slice(0, 3);
@@ -37,6 +38,7 @@ const tickerItems = [
   `${contribSnapshot.totalContributions.toLocaleString()} GITHUB CONTRIBUTIONS (1Y)`,
   `${contribSnapshot.totals.externalMergedPRs} EXTERNAL MERGED PRs`,
   'FOSSASIA ORG MEMBER',
+  `MONKEYTYPE ${monkeytypeStats.peakWpm} WPM · ${monkeytypeStats.leaderboards[0].percentile.toUpperCase()} (60S)`,
   'PAPERLESS-NGX #14196',
   'NOUSRESEARCH/HERMES-AGENT #117357',
   'THINK OFFENSIVE · ENGINEER DEFENSIVE',
@@ -59,9 +61,9 @@ const snapshotStats = [
     detail: `Plus ${projectStats.forkCount} forks & ${projectStats.orgCount} org repos (${projects.length} total).`,
   },
   {
-    value: String(profile.about.credentials.length),
-    label: 'Verified Certs',
-    detail: 'NISM, Google Cloud Skills Boost & HP LIFE.',
+    value: `${monkeytypeStats.peakWpm}`,
+    label: 'Peak WPM',
+    detail: `Monkeytype ${monkeytypeStats.leaderboards[0].percentile} (60s English, ${monkeytypeStats.testsCompleted.toLocaleString()} tests).`,
   },
 ];
 ---
