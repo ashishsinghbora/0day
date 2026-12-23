@@ -1,0 +1,63 @@
+---
+import { withBase } from '@/utils/url';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const lower = name.toLowerCase();
+
+const rules: Array<[RegExp, string]> = [
+  [/python/, 'python'],
+  [/typescript/, 'typescript'],
+  [/javascript/, 'javascript'],
+  [/^go\b/, 'go'],
+  [/kotlin/, 'kotlin'],
+  [/bash|shell|posix/, 'gnubash'],
+  [/linux/, 'linux'],
+  [/android/, 'android'],
+  [/pytorch/, 'pytorch'],
+  [/opencv/, 'opencv'],
+  [/numpy/, 'numpy'],
+  [/scipy/, 'scipy'],
+  [/astro/, 'astro'],
+  [/next\.js/, 'nextdotjs'],
+  [/react/, 'react'],
+  [/tailwind/, 'tailwindcss'],
+  [/vite\b/, 'vite'],
+  [/fastapi/, 'fastapi'],
+  [/tauri/, 'tauri'],
+  [/github actions/, 'githubactions'],
+  [/github pages/, 'githubpages'],
+  [/dependabot|codeql|github/, 'github'],
+  [/git\b/, 'git'],
+  [/docker/, 'docker'],
+  [/pytest/, 'pytest'],
+  [/vitest/, 'vitest'],
+  [/junit/, 'junit5'],
+  [/sqlite/, 'sqlite'],
+  [/postgresql/, 'postgresql'],
+  [/redis/, 'redis'],
+  [/sqlalchemy/, 'sqlalchemy'],
+  [/openapi/, 'openapiinitiative'],
+  [/rclone/, 'rclone'],
+];
+
+const matched = rules.find(([re]) => re.test(lower))?.[1];
+---
+
+{matched ? (
+  <img
+    src={withBase(`/images/tech/${matched}.svg`)}
+    alt=""
+    aria-hidden="true"
+    width="14"
+    height="14"
+    loading="lazy"
+    decoding="async"
+    class="w-3.5 h-3.5 shrink-0 object-contain"
+  />
+) : (
+  <span class="w-1.5 h-1.5 bg-crimson-400/80 shrink-0" aria-hidden="true"></span>
+)}

@@ -39,9 +39,14 @@ export interface ProfileConfig {
     credentials: Array<{
       title: string;
       issuer: string;
+      issuerKey: 'nism' | 'googlecloud' | 'hp';
       issued: string;
-      credentialId: string;
+      credentialId?: string;
+      skills: string[];
       url?: string;
+      skillsUrl?: string;
+      treasuryUrl?: string;
+      imageNote?: string;
     }>;
   };
   openSource: {
@@ -117,16 +122,40 @@ export const profile: ProfileConfig = {
     ],
     credentials: [
       {
-        title: 'Introduction to Generative AI',
-        issuer: 'Google Cloud Skills Boost',
-        issued: 'August 2024',
-        credentialId: '10397407',
-      },
-      {
         title: 'Financial Education for Young Citizens',
         issuer: 'National Institute of Securities Markets (NISM)',
+        issuerKey: 'nism',
         issued: 'November 2025',
         credentialId: 'ABCF1000184',
+        skills: ['Investment Planning'],
+        treasuryUrl:
+          'https://www.linkedin.com/in/ashishsinghbora/overlay/Certifications/370131922/treasury/?profileId=ACoAAEPpy0EB2KSewBJ_HVZv0rORCrAc_lfe6P4',
+        skillsUrl:
+          'https://www.linkedin.com/in/ashishsinghbora/overlay/370131922/skill-associations-details/?associationType=certifications',
+        imageNote: 'Certificate scan (1000073103.jpg) hosted on LinkedIn treasury.',
+      },
+      {
+        title: 'Introduction to Generative AI',
+        issuer: 'Google Cloud Skills Boost',
+        issuerKey: 'googlecloud',
+        issued: 'August 2024',
+        credentialId: '10397407',
+        skills: ['Generative AI', 'Artificial Intelligence (AI)'],
+        url: 'https://www.cloudskillsboost.google/public_profiles/7b87c15d-80cc-423a-83d0-089cb295e9ae/badges/10397407',
+        skillsUrl:
+          'https://www.linkedin.com/in/ashishsinghbora/overlay/531298878/skill-associations-details/?associationType=certifications',
+        imageNote: 'Public Google Cloud Skills Boost badge verifiable online.',
+      },
+      {
+        title: 'Effective Leadership by HP LIFE',
+        issuer: 'HP LIFE',
+        issuerKey: 'hp',
+        issued: 'July 2024',
+        skills: ['Self-confidence', 'Adaptability', '+6 more on LinkedIn'],
+        url: 'https://www.linkedin.com/in/ashishsinghbora/details/certifications/',
+        skillsUrl:
+          'https://www.linkedin.com/in/ashishsinghbora/overlay/1129707092/skill-associations-details/?associationType=certifications',
+        imageNote: 'Listed on LinkedIn Certifications (sign-in required for overlay).',
       },
     ],
   },

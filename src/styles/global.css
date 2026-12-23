@@ -652,6 +652,64 @@ body::after {
   to { transform: translate3d(64px, 64px, 0); }
 }
 
+/* About: subtle architectural diagonal mesh + crimson horizon glow */
+.bg-about-glow {
+  position: absolute;
+  top: 10%;
+  right: -12%;
+  width: 55vw;
+  height: 55vw;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(165, 0, 43, 0.2), rgba(54, 0, 12, 0.06) 55%, transparent 74%);
+  filter: blur(95px);
+  animation: orbDriftA 22s ease-in-out infinite alternate;
+}
+.bg-about-diagonals {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -35deg,
+    rgba(194, 24, 56, 0.032) 0px,
+    rgba(194, 24, 56, 0.032) 1px,
+    transparent 1px,
+    transparent 56px
+  );
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 20%, transparent 92%);
+  animation: editorialDrift 26s linear infinite;
+}
+
+/* Contributions: telemetry grid + traveling horizontal crimson data pulses */
+.bg-contrib-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(165, 0, 43, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 0, 43, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, black 20%, transparent 92%);
+}
+.bg-contrib-pulse {
+  position: absolute;
+  left: -40%;
+  width: 40%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(224, 77, 103, 0.72), transparent);
+  filter: drop-shadow(0 0 10px rgba(194, 24, 56, 0.75));
+}
+.bg-contrib-pulse--1 {
+  top: 28%;
+  animation: dataPulseX 8s linear infinite;
+}
+.bg-contrib-pulse--2 {
+  top: 66%;
+  animation: dataPulseX 12s linear infinite 3s;
+}
+@keyframes dataPulseX {
+  from { transform: translateX(0); opacity: 0; }
+  15%, 85% { opacity: 0.85; }
+  to { transform: translateX(460%); opacity: 0; }
+}
+
 /* Projects: diagonal circuit lattice + traveling light beams */
 .bg-circuit-grid {
   position: absolute;
@@ -870,6 +928,9 @@ body::after {
   .marquee-track,
   .bg-orb,
   .bg-drift-grid,
+  .bg-about-glow,
+  .bg-about-diagonals,
+  .bg-contrib-pulse,
   .bg-circuit-beam,
   .bg-aurora,
   .bg-editorial-lines,

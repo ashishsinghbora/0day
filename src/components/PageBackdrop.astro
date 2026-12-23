@@ -1,6 +1,6 @@
 ---
 interface Props {
-  variant?: 'home' | 'projects' | 'articles' | 'writing' | 'article';
+  variant?: 'home' | 'about' | 'contributions' | 'projects' | 'articles' | 'writing' | 'article';
 }
 
 const { variant = 'home' } = Astro.props;
@@ -12,6 +12,24 @@ const { variant = 'home' } = Astro.props;
       <div class="bg-orb bg-orb--crimson-1"></div>
       <div class="bg-orb bg-orb--crimson-2"></div>
       <div class="bg-drift-grid"></div>
+    </>
+  )}
+
+  {variant === 'about' && (
+    <>
+      <div class="bg-about-glow"></div>
+      <div class="bg-about-diagonals"></div>
+      <div class="bg-corner-tick bg-corner-tick--tl"></div>
+      <div class="bg-corner-tick bg-corner-tick--tr"></div>
+    </>
+  )}
+
+  {variant === 'contributions' && (
+    <>
+      <div class="bg-contrib-grid"></div>
+      <div class="bg-contrib-pulse bg-contrib-pulse--1"></div>
+      <div class="bg-contrib-pulse bg-contrib-pulse--2"></div>
+      <div class="bg-orb bg-orb--projects"></div>
     </>
   )}
 

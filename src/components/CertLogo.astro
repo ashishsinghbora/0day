@@ -1,0 +1,34 @@
+---
+import { withBase } from '@/utils/url';
+
+interface Props {
+  issuerKey: 'nism' | 'googlecloud' | 'hp';
+  alt: string;
+}
+
+const { issuerKey, alt } = Astro.props;
+---
+
+<span
+  class="inline-flex items-center justify-center shrink-0 w-12 h-12 rounded-[8px] border border-crimson-500/45 bg-obsidian-200/90 shadow-[0_0_20px_rgba(165,0,43,0.16)] overflow-hidden p-2"
+>
+  {issuerKey === 'nism' ? (
+    <svg viewBox="0 0 40 40" class="w-full h-full" role="img" aria-label={alt}>
+      <rect x="2" y="2" width="36" height="36" rx="6" fill="#180509" stroke="#d4af37" stroke-width="1.5" />
+      <path d="M9 28V12l8 16V12" fill="none" stroke="#f0d78c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M23 28V12" fill="none" stroke="#f0d78c" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="29" cy="15" r="2.2" fill="#c21838" />
+      <path d="M27 28v-8h4v8" fill="none" stroke="#f0d78c" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  ) : (
+    <img
+      src={withBase(`/images/certs/${issuerKey}.svg`)}
+      alt={alt}
+      width="32"
+      height="32"
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-contain"
+    />
+  )}
+</span>
