@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
+import GitHubDashboard from '@/components/GitHubDashboard.astro';
 import ContributionCharts from '@/components/ContributionCharts.astro';
 import MonkeytypeStats from '@/components/MonkeytypeStats.astro';
 import OrgLogo from '@/components/OrgLogo.astro';
@@ -35,18 +36,28 @@ const contribKindColor: Record<string, string> = {
       </a>
 
       <SectionHeading
-        kicker="01 // Proof of Work"
-        title="GitHub Contributions"
-        subtitle="Static snapshot pulled from the public GitHub GraphQL API—showing total volume, streaks, monthly cadence, and top commit repositories."
+        kicker="01 // Engineering Dashboard"
+        title="GitHub Activity & Metrics"
+        subtitle="Static build-time snapshot refreshed weekly via GitHub Actions—zero browser API tokens, rate-limit safe, with honest timestamps."
+      />
+
+      <GitHubDashboard />
+    </div>
+
+    <section id="charts">
+      <SectionHeading
+        kicker="02 // Contribution Telemetry"
+        title="1-Year Contribution Matrix"
+        subtitle="Full 53-week GraphQL heatmap, monthly volume, itemized event breakdown, and top commit repositories."
       />
 
       <ContributionCharts />
-    </div>
+    </section>
 
     <!-- Monkeytype Typing Matrix -->
     <section id="typing">
       <SectionHeading
-        kicker="02 // Typing Telemetry"
+        kicker="03 // Typing Telemetry"
         title="Monkeytype Matrix"
         subtitle="Verified personal bests, accuracy, and all-time English leaderboard percentiles from my public Monkeytype profile."
       />
@@ -55,7 +66,7 @@ const contribKindColor: Record<string, string> = {
 
     <section id="external">
       <SectionHeading
-        kicker="03 // External Impact"
+        kicker="04 // External Impact"
         title="Open-Source & Org Contributions"
         subtitle="Every PR, security disclosure, bug report, and org membership linked directly to its live GitHub reference."
       />

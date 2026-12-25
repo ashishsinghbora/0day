@@ -16,7 +16,13 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout backdrop="article" title={`${entry.data.title} — Ashish Singh Bora`} description={entry.data.summary}>
+<BaseLayout
+  backdrop="article"
+  ogType="article"
+  publishedTime={entry.data.date}
+  title={`${entry.data.title} — Ashish Singh Bora`}
+  description={entry.data.summary}
+>
   <article class="max-w-4xl mx-auto px-5 sm:px-8 pt-32 pb-20">
     <a
       href={withBase('/writing')}

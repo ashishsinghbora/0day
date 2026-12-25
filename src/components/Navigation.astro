@@ -19,9 +19,10 @@ const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Projects', href: '/projects' },
+  { label: 'Timeline', href: '/timeline' },
+  { label: 'Research', href: '/research' },
   { label: 'Impact', href: '/contributions' },
   { label: 'Articles', href: '/articles' },
-  { label: 'Write-Ups', href: '/writing' },
   { label: 'Connect', href: '#connect' },
 ];
 
@@ -32,11 +33,11 @@ const isActive = (href: string) => {
 };
 ---
 
-<!-- Top-edge scroll progress bar -->
+<!-- Top-edge scroll progress bar (GPU scaleX) -->
 <div
   id="scroll-progress"
   aria-hidden="true"
-  class="fixed top-0 left-0 h-[3px] w-0 z-[1200] bg-gradient-to-r from-crimson-600 via-crimson-400 to-crimson-300 shadow-[0_0_10px_rgba(165,0,43,0.75)] transition-[width] duration-75"
+  class="fixed top-0 left-0 h-[3px] w-full origin-left scale-x-0 z-[1200] bg-gradient-to-r from-crimson-600 via-crimson-400 to-crimson-300"
 ></div>
 
 <!-- Hanging avatar badge (top-left, inspired by reference site) -->
@@ -65,9 +66,9 @@ const isActive = (href: string) => {
 <!-- Subtle desktop quick-nav pill (hidden on small screens; drawer handles all viewports) -->
 <nav
   aria-label="Primary navigation"
-  class="hidden lg:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1090] items-center gap-0.5 px-1.5 py-1.5 bg-obsidian-100/82 backdrop-blur-md border border-crimson-600/35"
+  class="hidden lg:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1090] items-center gap-0.5 px-1.5 py-1.5 bg-obsidian-100/92 border border-crimson-600/40"
 >
-  {navLinks.slice(0, 6).map((item) => (
+  {navLinks.slice(0, 7).map((item) => (
     <a
       href={withBase(item.href)}
       aria-current={isActive(item.href) ? 'page' : undefined}

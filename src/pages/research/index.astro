@@ -1,0 +1,177 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import OrgLogo from '@/components/OrgLogo.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+import { securityDisclosureHighlight } from '@/data/contributions';
+
+const entries = (await getCollection('writing')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+const advisorySlugs = new Set([
+  '2026-critical-rce-landscape-analysis',
+  'supply-chain-attacks-2026-notes',
+  'infostealers-to-ransomware-2026',
+  'ransomware-evasion-byovd-and-pqc',
+]);
+
+const advisoryNotes = entries.filter((e) => advisorySlugs.has(e.id));
+const engineeringNotes = entries.filter((e) => !advisorySlugs.has(e.id));
+---
+
+<BaseLayout
+  backdrop="research"
+  title="Engineering Research & Security — Ashish Singh Bora"
+  description="Responsible disclosure record, vulnerability research notes, root-cause engineering analyses, and defensive security recommendations."
+>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20 space-y-20">
+    <div>
+      <a
+        href={withBase('/')}
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+      >
+        <Icon name="arrow-left" class="w-3.5 h-3.5" />
+        <span>Back to Home</span>
+      </a>
+
+      <SectionHeading
+        kicker="Research // Security & Systems"
+        title="Engineering Research"
+        subtitle="Editorial write-ups separating real disclosures, root-cause patches inside my own repositories, and defensive study notes from public 2026 advisories."
+      />
+
+      <!-- Scope note -->
+      <div class="p-5 border border-crimson-600/40 bg-obsidian-200/80 text-sm text-ink-secondary leading-relaxed">
+        <strong class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 mr-2">Research Policy:</strong>
+        Public-advisory notes are labeled clearly as defensive study notes—never presented as personal zero-day discoveries. All security testing described on this site is limited to owned repositories or responsible disclosure reports.
+      </div>
+    </div>
+
+    <!-- Responsible Disclosure Record -->
+    <section id="disclosure">
+      <h2 class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-4">
+        01 // Responsible Disclosure Record
+      </h2>
+      <a
+        href={securityDisclosureHighlight.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="tactical-card tactical-card-featured p-7 sm:p-9 block group"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <OrgLogo owner={securityDisclosureHighlight.repo} alt={securityDisclosureHighlight.org} size="md" />
+            <div>
+              <p class="font-mono text-xs font-semibold text-ink-primary">{securityDisclosureHighlight.repo} {securityDisclosureHighlight.ref}</p>
+              <p class="font-mono text-[0.66rem] text-ink-muted">{securityDisclosureHighlight.date}</p>
+            </div>
+          </div>
+          <span class="font-mono text-[0.64rem] uppercase tracking-[0.14em] px-2.5 py-1 border border-emerald-500/45 bg-emerald-950/35 text-emerald-300">
+            {securityDisclosureHighlight.status}
+          </span>
+        </div>
+
+        <h3 class="text-2xl font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-3">
+          {securityDisclosureHighlight.title}
+        </h3>
+        <p class="text-sm sm:text-base text-ink-secondary leading-relaxed mb-5 max-w-3xl">
+          {securityDisclosureHighlight.summary}
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5 border-t border-white/8 text-xs">
+          <div>
+            <p class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-crimson-300 mb-1">Root Cause</p>
+            <p class="text-ink-secondary leading-relaxed">Debug mode (`APP_DEBUG`) enabled on a reachable UAT environment exposing Ignition error pages.</p>
+          </div>
+          <div>
+            <p class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-crimson-300 mb-1">Impact</p>
+            <p class="text-ink-secondary leading-relaxed">Information disclosure of versions, filesystem paths, routes, Debugbar telemetry, and request context.</p>
+          </div>
+          <div>
+            <p class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-crimson-300 mb-1">Recommendation</p>
+            <p class="text-ink-secondary leading-relaxed">Disable debug mode on reachable UAT/prod hosts, strip Debugbar outside local dev, and gate UAT behind auth.</p>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Engineering Root-Cause & Reproducible Notes -->
+    <section id="root-cause">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-1">
+            02 // Hands-On Engineering
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-ink-primary">
+            Root-Cause &amp; Hardening Notes
+          </h2>
+        </div>
+        <a href={withBase('/writing')} class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary">
+          Full Archive ({entries.length}) →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {engineeringNotes.map((entry) => (
+          <a href={withBase(`/writing/${entry.id}`)} class="tactical-card p-6 sm:p-7 flex flex-col group">
+            <div class="flex items-center justify-between gap-2 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-crimson-300 mb-3">
+              <span>{entry.data.category}</span>
+              <span class="text-ink-muted">{entry.data.readTime}</span>
+            </div>
+            <h3 class="text-lg font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-2.5 leading-snug">
+              {entry.data.title}
+            </h3>
+            <p class="text-sm text-ink-secondary leading-relaxed mb-5 flex-1">
+              {entry.data.summary}
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-3 border-t border-white/8">
+              {entry.data.tags.slice(0, 3).map((tag) => (
+                <span class="tactical-tag">{tag}</span>
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Vulnerability & Threat Landscape Study Notes -->
+    <section id="advisories">
+      <div class="mb-6">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-1">
+          03 // Public Advisory Study
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink-primary">
+          2026 Vulnerability &amp; Malware Research Notes
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {advisoryNotes.map((entry) => (
+          <a href={withBase(`/writing/${entry.id}`)} class="tactical-card p-7 flex flex-col group">
+            <div class="flex items-center justify-between gap-2 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-crimson-300 mb-3">
+              <span>Public Advisory Study</span>
+              <span class="text-ink-muted">{entry.data.date} · {entry.data.readTime}</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-2.5 leading-snug">
+              {entry.data.title}
+            </h3>
+            <p class="text-sm text-ink-secondary leading-relaxed mb-5 flex-1">
+              {entry.data.summary}
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-white/8 mt-auto">
+              {entry.data.tags.slice(0, 4).map((tag) => (
+                <span class="tactical-tag">{tag}</span>
+              ))}
+              <span class="ml-auto font-mono text-[0.68rem] uppercase tracking-[0.12em] text-crimson-300">
+                Read →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

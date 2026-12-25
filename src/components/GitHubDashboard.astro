@@ -1,0 +1,231 @@
+---
+import ghSnapshot from '@/data/github-snapshot.json';
+import contribSnapshot from '@/data/contributions-snapshot.json';
+import OrgLogo from './OrgLogo.astro';
+import TechLogo from './TechLogo.astro';
+
+const originalRepos = ghSnapshot.userRepos.filter((r) => !r.fork);
+const totalStarsUser = originalRepos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
+const totalStarsOrg = ghSnapshot.orgRepos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
+
+// Aggregate primary languages across original repos + StellarResearch org repos
+const langMap = new Map<string, number>();
+for (const r of [...originalRepos, ...ghSnapshot.orgRepos]) {
+  if (r.language) langMap.set(r.language, (langMap.get(r.language) || 0) + 1);
+}
+const languages = Array.from(langMap.entries())
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 8);
+const maxLang = Math.max(...languages.map((l) => l[1]), 1);
+
+const recentRepos = [...originalRepos]
+  .sort((a, b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''))
+  .slice(0, 6);
+
+const releases: Array<{ repo: string; tag_name: string; name: string; published_at: string; html_url: string }> =
+  Array.isArray((ghSnapshot as { releases?: unknown }).releases)
+    ? ((ghSnapshot as unknown as { releases: Array<{ repo: string; tag_name: string; name: string; published_at: string; html_url: string }> }).releases)
+    : [];
+
+const refreshDate = ghSnapshot.generatedAt ? ghSnapshot.generatedAt.slice(0, 10) : contribSnapshot.fetchedAt;
+const formatShortDate = (iso: string) => (iso ? iso.slice(0, 10) : '—');
+---
+
+<div class="space-y-6 reveal">
+  <!-- Summary KPI Row -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
+        Public Repos
+      </p>
+      <p class="text-3xl font-bold text-ink-primary tabular-nums">
+        {ghSnapshot.userRepos.length}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">
+        {originalRepos.length} original · {ghSnapshot.orgRepos.length} org repos
+      </p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
+        Stars Received
+      </p>
+      <p class="text-3xl font-bold text-ink-primary tabular-nums">
+        {totalStarsUser + totalStarsOrg}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">
+        {totalStarsUser} personal · {totalStarsOrg} StellarResearch
+      </p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
+        Contributions (1Y)
+      </p>
+      <p class="text-3xl font-bold text-ink-primary tabular-nums">
+        {contribSnapshot.totalContributions.toLocaleString()}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">
+        {contribSnapshot.totals.externalMergedPRs} external merged PRs
+      </p>
+    </div>
+
+    <div class="tactical-card p-5 sm:p-6">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
+        Snapshot Updated
+      </p>
+      <p class="text-xl sm:text-2xl font-bold text-ink-primary font-mono tabular-nums mt-1">
+        {refreshDate}
+      </p>
+      <p class="text-xs text-ink-muted mt-1">
+        Static build-time JSON
+      </p>
+    </div>
+  </div>
+
+  <!-- Languages + Recent Repos -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-5 tactical-card p-6 sm:p-7">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+        Languages // Original &amp; Org Repos
+      </p>
+      <h3 class="text-lg font-bold text-ink-primary mb-5">Primary Language Distribution</h3>
+      <ul class="space-y-3.5">
+        {languages.map(([lang, count]) => {
+          const pct = Math.max(8, Math.round((count / maxLang) * 100));
+          return (
+            <li>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="inline-flex items-center gap-2 text-xs text-ink-primary font-medium">
+                  <TechLogo name={lang} />
+                  <span>{lang}</span>
+                </span>
+                <span class="font-mono text-[0.7rem] text-ink-muted tabular-nums">
+                  {count} {count === 1 ? 'repo' : 'repos'}
+                </span>
+              </div>
+              <div class="h-2 bg-obsidian-300 border border-white/5 overflow-hidden">
+                <div
+                  class="h-full bg-gradient-to-r from-crimson-700 to-crimson-300"
+                  style={`width: ${pct}%;`}
+                ></div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <div class="lg:col-span-7 tactical-card p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+            Recent Activity // Pushed
+          </p>
+          <h3 class="text-lg font-bold text-ink-primary">Recently Updated Repositories</h3>
+        </div>
+        <span class="font-mono text-[0.65rem] text-ink-muted">Top 6 non-forks</span>
+      </div>
+
+      <ul class="divide-y divide-white/8">
+        {recentRepos.map((repo) => (
+          <li class="py-3 first:pt-0 last:pb-0">
+            <a
+              href={repo.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 group"
+            >
+              <div class="min-w-0">
+                <span class="font-mono text-sm font-semibold text-ink-primary group-hover:text-crimson-300 transition-colors">
+                  {repo.name}
+                </span>
+                {repo.description && (
+                  <p class="text-xs text-ink-muted truncate max-w-lg">{repo.description}</p>
+                )}
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[0.66rem] text-ink-muted shrink-0">
+                {repo.language && <span>{repo.language}</span>}
+                <span class="text-amber-300/90">★ {repo.stargazers_count}</span>
+                <span>{formatShortDate(repo.pushed_at)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Organizations & Releases -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 tactical-card p-6 sm:p-7">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+        Organizations
+      </p>
+      <h3 class="text-lg font-bold text-ink-primary mb-4">Affiliated GitHub Organizations</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <a
+          href="https://github.com/StellarResearch"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 p-4 border border-white/10 bg-obsidian-200/70 hover:border-crimson-400/60 transition-colors group"
+        >
+          <OrgLogo owner="StellarResearch" alt="StellarResearch logo" size="md" />
+          <div class="min-w-0">
+            <p class="font-mono text-sm font-semibold text-ink-primary group-hover:text-crimson-300">
+              StellarResearch
+            </p>
+            <p class="text-xs text-ink-muted">{ghSnapshot.orgRepos.length} public repos (ARL, OnionScan)</p>
+          </div>
+        </a>
+        <a
+          href="https://github.com/fossasia"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 p-4 border border-white/10 bg-obsidian-200/70 hover:border-crimson-400/60 transition-colors group"
+        >
+          <OrgLogo owner="fossasia" alt="FOSSASIA logo" size="md" />
+          <div class="min-w-0">
+            <p class="font-mono text-sm font-semibold text-ink-primary group-hover:text-crimson-300">
+              FOSSASIA
+            </p>
+            <p class="text-xs text-ink-muted">Verified organization member (#118)</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 tactical-card p-6 sm:p-7 flex flex-col justify-between">
+      <div>
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+          Releases
+        </p>
+        <h3 class="text-lg font-bold text-ink-primary mb-3">Recent Formal Releases</h3>
+        {releases.length > 0 ? (
+          <ul class="space-y-2.5">
+            {releases.slice(0, 4).map((rel) => (
+              <li class="flex items-center justify-between gap-2 text-xs">
+                <a
+                  href={rel.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-ink-primary hover:text-crimson-300 truncate"
+                >
+                  {rel.repo} · {rel.tag_name}
+                </a>
+                <span class="font-mono text-ink-muted shrink-0">{formatShortDate(rel.published_at)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-sm text-ink-secondary leading-relaxed">
+            No formal GitHub release tags are published yet on the tracked repositories; active builds ship continuously from <code class="font-mono text-xs text-crimson-300">main</code> via GitHub Actions CI.
+          </p>
+        )}
+      </div>
+      <p class="font-mono text-[0.64rem] text-ink-muted mt-4 pt-3 border-t border-white/8">
+        Refreshed automatically weekly via <code class="text-ink-secondary">refresh-data.yml</code>. No runtime API tokens.
+      </p>
+    </div>
+  </div>
+</div>

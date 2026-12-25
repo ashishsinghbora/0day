@@ -1,0 +1,276 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TechLogo from '@/components/TechLogo.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+import { caseStudies, type CaseStudy } from '@/data/case-studies';
+
+export function getStaticPaths() {
+  return caseStudies.map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }));
+}
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props;
+const others = caseStudies.filter((c) => c.slug !== study.slug).slice(0, 3);
+---
+
+<BaseLayout
+  backdrop="article"
+  ogType="article"
+  title={`${study.name} Case Study — Ashish Singh Bora`}
+  description={study.tagline}
+  ogImage={study.image || '/og-image.png'}
+>
+  <article class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20 space-y-14">
+    <!-- Top breadcrumb -->
+    <div>
+      <a
+        href={withBase('/projects')}
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+      >
+        <Icon name="arrow-left" class="w-3.5 h-3.5" />
+        <span>All Projects</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2.5 mb-4">
+        <span class="tactical-tag">{study.category}</span>
+        <span class="font-mono text-[0.65rem] uppercase tracking-[0.12em] px-2.5 py-0.5 border border-amber-500/45 bg-amber-950/35 text-amber-300">
+          {study.maturity}
+        </span>
+        <span class="font-mono text-[0.68rem] text-ink-muted">Created {study.created} · {study.license}</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-[-0.025em] text-ink-primary leading-tight mb-4">
+        {study.name}
+      </h1>
+      <p class="text-lg sm:text-xl text-ink-secondary leading-relaxed max-w-3xl mb-6">
+        {study.tagline}
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-8">
+        <a
+          href={study.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary-sharp"
+        >
+          <Icon name="github" class="w-4 h-4" />
+          <span>View Repository</span>
+        </a>
+        {study.demoUrl && (
+          <a
+            href={study.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost-sharp"
+          >
+            <Icon name="external-link" class="w-4 h-4" />
+            <span>Live / Project Site</span>
+          </a>
+        )}
+        {study.docsUrl && (
+          <a
+            href={study.docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost-sharp"
+          >
+            <span>Architecture / Docs</span>
+            <Icon name="arrow-up-right" class="w-4 h-4" />
+          </a>
+        )}
+      </div>
+
+      <div class="p-4 border border-amber-500/35 bg-amber-950/20 text-sm text-amber-100/90 leading-relaxed">
+        <strong class="font-mono text-xs uppercase tracking-[0.12em] text-amber-300 mr-2">Status Note:</strong>
+        {study.maturityNote}
+      </div>
+    </div>
+
+    <!-- Cover Visual -->
+    {study.image && (
+      <div class="border border-crimson-600/35 bg-obsidian-200 overflow-hidden">
+        <img
+          src={withBase(study.image)}
+          alt={`${study.name} visual artwork`}
+          width="1280"
+          height="720"
+          loading="eager"
+          decoding="async"
+          class="w-full aspect-video object-cover"
+        />
+      </div>
+    )}
+
+    <!-- 1 & 2. Overview + Problem Statement -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="tactical-card p-7">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+          01 // Overview
+        </p>
+        <h2 class="text-xl font-bold text-ink-primary mb-3">Project Overview</h2>
+        <p class="text-sm text-ink-secondary leading-relaxed">{study.overview}</p>
+      </section>
+
+      <section class="tactical-card p-7">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+          02 // Problem
+        </p>
+        <h2 class="text-xl font-bold text-ink-primary mb-3">Problem Statement</h2>
+        <p class="text-sm text-ink-secondary leading-relaxed">{study.problemStatement}</p>
+      </section>
+    </div>
+
+    <!-- 3. Architecture -->
+    <section class="tactical-card p-7 sm:p-8">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+        03 // Architecture
+      </p>
+      <h2 class="text-2xl font-bold text-ink-primary mb-3">System Flow</h2>
+      <p class="text-sm text-ink-secondary leading-relaxed mb-6">{study.architectureSummary}</p>
+      <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {study.architectureFlow.map((step, i) => (
+          <li class="p-4 border border-white/10 bg-obsidian-200/80 flex items-start gap-3">
+            <span class="font-mono text-xs font-bold text-crimson-300 shrink-0">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="text-xs text-ink-primary leading-relaxed">{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 4. Technologies Used -->
+    <section class="tactical-card p-7">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+        04 // Stack
+      </p>
+      <h2 class="text-xl font-bold text-ink-primary mb-4">Technologies Used</h2>
+      <div class="flex flex-wrap gap-2">
+        {study.technologies.map((tech) => (
+          <span class="tactical-tag gap-1.5 py-1.5 px-2.5 text-xs">
+            <TechLogo name={tech} />
+            <span>{tech}</span>
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- 5 & 6. Decisions + Implementation Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section class="tactical-card p-7">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+          05 // Design
+        </p>
+        <h2 class="text-xl font-bold text-ink-primary mb-4">Engineering Decisions</h2>
+        <ul class="space-y-4">
+          {study.engineeringDecisions.map((dec) => (
+            <li class="border-l-2 border-crimson-400/70 pl-4">
+              <p class="text-sm font-semibold text-ink-primary">{dec.title}</p>
+              <p class="text-xs text-ink-secondary leading-relaxed mt-1">{dec.rationale}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="tactical-card p-7">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+          06 // Internals
+        </p>
+        <h2 class="text-xl font-bold text-ink-primary mb-4">Implementation Details</h2>
+        <ul class="list-disc pl-5 space-y-2.5 text-sm text-ink-secondary leading-relaxed">
+          {study.implementationDetails.map((detail) => (
+            <li>{detail}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <!-- 7. Challenges & Solutions -->
+    <section class="tactical-card p-7 sm:p-8">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
+        07 // Tradeoffs
+      </p>
+      <h2 class="text-2xl font-bold text-ink-primary mb-4">Challenges &amp; Solutions</h2>
+      <div class="space-y-4">
+        {study.challenges.map((c) => (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-white/10 bg-obsidian-200/70">
+            <div>
+              <p class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-rose-300 mb-1">Challenge</p>
+              <p class="text-sm text-ink-secondary leading-relaxed">{c.challenge}</p>
+            </div>
+            <div>
+              <p class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-emerald-300 mb-1">Solution</p>
+              <p class="text-sm text-ink-secondary leading-relaxed">{c.solution}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 8, 9 & 10. Verified Results, Limitations, Future -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section class="tactical-card p-6">
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-emerald-300 mb-2">
+          08 // Verified Results
+        </p>
+        <ul class="list-disc pl-4 space-y-2 text-xs text-ink-secondary leading-relaxed">
+          {study.verifiedResults.map((res) => (
+            <li>{res}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="tactical-card p-6">
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-amber-300 mb-2">
+          09 // Limitations
+        </p>
+        <ul class="list-disc pl-4 space-y-2 text-xs text-ink-secondary leading-relaxed">
+          {study.limitations.map((lim) => (
+            <li>{lim}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="tactical-card p-6">
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-sky-300 mb-2">
+          10 // Future Work
+        </p>
+        <ul class="list-disc pl-4 space-y-2 text-xs text-ink-secondary leading-relaxed">
+          {study.futureImprovements.map((imp) => (
+            <li>{imp}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <!-- More Case Studies -->
+    <section class="pt-6 border-t border-white/10">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-5">
+        More Case Studies
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {others.map((other) => (
+          <a
+            href={withBase(`/projects/${other.slug}`)}
+            class="tactical-card p-5 block group"
+          >
+            <p class="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted mb-1">
+              {other.category}
+            </p>
+            <p class="text-base font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-1.5">
+              {other.name}
+            </p>
+            <p class="text-xs text-ink-secondary leading-relaxed">{other.tagline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

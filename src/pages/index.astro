@@ -12,6 +12,7 @@ import { profile } from '@/data/profile';
 import { socialLinks } from '@/data/social';
 import { projects, projectStats } from '@/data/projects';
 import { articles } from '@/data/articles';
+import { timelineMilestones } from '@/data/timeline';
 import {
   externalContributions,
   securityDisclosureHighlight,
@@ -21,6 +22,7 @@ import { monkeytypeStats } from '@/data/monkeytype';
 
 const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
 const topContributions = externalContributions.slice(0, 3);
+const recentTimeline = timelineMilestones.slice(0, 4);
 const latestArticles = articles.filter((a) => a.verified).slice(0, 2);
 const latestWriteUps = (await getCollection('writing'))
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
@@ -34,14 +36,12 @@ const coreTechPreview = [
 const tickerItems = [
   'FIND THE FLAW. SHIP THE FIX.',
   'GOOGLE/AX PR #403 · MERGED',
-  'COLOREDCOW/PORTAL #3887 · SECURITY REPORT',
+  'COLOREDCOW/PORTAL #3887 · DISCLOSURE',
   `${contribSnapshot.totalContributions.toLocaleString()} GITHUB CONTRIBUTIONS (1Y)`,
   `${contribSnapshot.totals.externalMergedPRs} EXTERNAL MERGED PRs`,
   'FOSSASIA ORG MEMBER',
   `MONKEYTYPE ${monkeytypeStats.peakWpm} WPM · ${monkeytypeStats.leaderboards[0].percentile.toUpperCase()} (60S)`,
-  'PAPERLESS-NGX #14196',
-  'NOUSRESEARCH/HERMES-AGENT #117357',
-  'THINK OFFENSIVE · ENGINEER DEFENSIVE',
+  '6 DEEP PROJECT CASE STUDIES',
 ];
 
 const snapshotStats = [
@@ -53,7 +53,7 @@ const snapshotStats = [
   {
     value: String(contribSnapshot.totals.externalMergedPRs),
     label: 'External Merged PRs',
-    detail: `Across ${contribSnapshot.totals.externalRepos} external repositories (+${contribSnapshot.totals.externalOpenPRs} open).`,
+    detail: `Across ${contribSnapshot.totals.externalRepos} external repos (+${contribSnapshot.totals.externalOpenPRs} open).`,
   },
   {
     value: String(projectStats.originalCount),
@@ -70,7 +70,7 @@ const snapshotStats = [
 
 <BaseLayout backdrop="home">
   <!-- ==================== HERO SECTION ==================== -->
-  <section id="hero" class="relative min-h-[100svh] flex items-center pt-28 pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
+  <section id="hero" class="relative min-h-[96svh] flex items-center pt-28 pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
     <img
       src={withBase('/images/hero-bg.webp')}
       alt=""
@@ -80,69 +80,69 @@ const snapshotStats = [
       fetchpriority="high"
       loading="eager"
       decoding="async"
-      class="absolute inset-0 w-full h-full object-cover object-right opacity-75 pointer-events-none select-none"
+      class="absolute inset-0 w-full h-full object-cover object-right opacity-70 pointer-events-none select-none"
     />
     <div
       class="absolute inset-0 pointer-events-none"
       aria-hidden="true"
-      style="background: linear-gradient(90deg, rgba(2,2,3,0.92) 0%, rgba(2,2,3,0.72) 48%, rgba(2,2,3,0.28) 100%), linear-gradient(180deg, rgba(2,2,3,0.45) 0%, transparent 25%, transparent 72%, rgba(2,2,3,0.96) 100%);"
+      style="background: linear-gradient(90deg, rgba(3,3,5,0.94) 0%, rgba(3,3,5,0.78) 50%, rgba(3,3,5,0.34) 100%), linear-gradient(180deg, rgba(3,3,5,0.45) 0%, transparent 25%, transparent 74%, rgba(3,3,5,0.98) 100%);"
     ></div>
     <div class="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-    <div class="hidden lg:block absolute top-28 left-8 w-5 h-5 border-t border-l border-crimson-400/50 pointer-events-none" aria-hidden="true"></div>
-    <div class="hidden lg:block absolute bottom-12 right-8 w-5 h-5 border-b border-r border-crimson-400/50 pointer-events-none" aria-hidden="true"></div>
 
     <div class="relative max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-0 items-center">
         <!-- Left column -->
         <div class="lg:col-span-7 lg:pr-12 lg:border-r lg:border-crimson-600/35">
-          <div class="hero-line-in inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-crimson-600/50 bg-obsidian-100/80 mb-7" style="--hero-delay: 40ms;">
-            <span class="status-pulse relative w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0" aria-hidden="true"></span>
+          <div class="hero-line-in inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-crimson-600/50 bg-obsidian-100/90 mb-7" style="--hero-delay: 40ms;">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
             <span class="font-mono text-[0.65rem] sm:text-[0.68rem] uppercase tracking-[0.14em] text-ink-secondary">
               {profile.availability.label}
             </span>
           </div>
 
-          <h1 class="font-semibold tracking-[-0.035em] leading-[0.98] text-[clamp(2.9rem,7.2vw,5.6rem)] mb-6">
+          <h1 class="font-semibold tracking-[-0.035em] leading-[0.98] text-[clamp(2.9rem,7.2vw,5.4rem)] mb-6">
             {profile.headlineLines.solid.map((line, i) => (
-              <span class="hero-line-in block text-ink-primary" style={`--hero-delay: ${100 + i * 70}ms;`}>{line}</span>
+              <span class="hero-line-in block text-ink-primary" style={`--hero-delay: ${90 + i * 55}ms;`}>{line}</span>
             ))}
             {profile.headlineLines.outlined.map((line, i) => (
-              <span class="hero-line-in block text-stroke-crimson" style={`--hero-delay: ${240 + i * 70}ms;`}>
+              <span class="hero-line-in block text-stroke-crimson" style={`--hero-delay: ${200 + i * 55}ms;`}>
                 {line}{i === profile.headlineLines.outlined.length - 1 && <span class="hero-cursor" aria-hidden="true"></span>}
               </span>
             ))}
           </h1>
 
-          <p class="hero-line-in font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-crimson-300 mb-5 flex flex-wrap gap-x-2.5 gap-y-1" style="--hero-delay: 360ms;">
+          <p class="hero-line-in font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-crimson-300 mb-5 flex flex-wrap gap-x-2.5 gap-y-1" style="--hero-delay: 280ms;">
             <span>{profile.name}</span>
             <span class="text-ink-muted">—</span>
-            <span>Think Offensive</span>
+            <span>Systems</span>
             <span class="text-ink-muted">·</span>
-            <span>Engineer Defensive</span>
+            <span>Defensive Security</span>
+            <span class="text-ink-muted">·</span>
+            <span>AI/ML</span>
           </p>
 
-          <p class="hero-line-in text-ink-secondary text-base sm:text-lg leading-relaxed max-w-xl mb-8" style="--hero-delay: 430ms;">
+          <p class="hero-line-in text-ink-secondary text-base sm:text-lg leading-relaxed max-w-xl mb-8" style="--hero-delay: 340ms;">
             {profile.intro}
           </p>
 
-          <div class="hero-line-in flex flex-col sm:flex-row gap-3.5 mb-8" style="--hero-delay: 500ms;">
-            <a href={withBase('/projects')} class="btn-primary-sharp btn-ripple-host">
-              <span>Explore Projects</span>
+          <div class="hero-line-in flex flex-col sm:flex-row flex-wrap gap-3 mb-8" style="--hero-delay: 400ms;">
+            <a href={withBase('/projects')} class="btn-primary-sharp">
+              <span>Explore Case Studies</span>
               <Icon name="arrow-up-right" class="w-4 h-4" />
             </a>
-            <a href={withBase('/contributions')} class="btn-ghost-sharp btn-ripple-host">
-              <span>GitHub Impact &amp; Charts</span>
+            <a href={withBase('/timeline')} class="btn-ghost-sharp">
+              <span>Engineering Timeline</span>
               <Icon name="arrow-right" class="w-4 h-4" />
             </a>
           </div>
 
-          <div class="hero-line-in flex flex-wrap items-center gap-3" style="--hero-delay: 570ms;">
+          <div class="hero-line-in flex flex-wrap items-center gap-3" style="--hero-delay: 440ms;">
             {socialLinks.filter((s) => s.primary).map((social) => (
               <a
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-white/10 bg-obsidian-100/70 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/65 transition-colors"
+                class="inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] border border-white/12 bg-obsidian-100/80 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/65 transition-colors"
               >
                 <Icon name={social.icon} class="w-3.5 h-3.5 text-crimson-300" />
                 <span>{social.label}</span>
@@ -150,24 +150,24 @@ const snapshotStats = [
             ))}
           </div>
 
-          <!-- Highlighted org logos strip -->
-          <div class="hero-line-in mt-6 flex flex-wrap items-center gap-3" style="--hero-delay: 640ms;">
+          <!-- Highlighted org logos -->
+          <div class="hero-line-in mt-6 flex flex-wrap items-center gap-3" style="--hero-delay: 480ms;">
             <span class="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ink-muted">
               Verified Activity
             </span>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/70 hover:border-crimson-400/60 transition-colors" title="google/ax PR #403 (Merged)">
+            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="google/ax PR #403 (Merged) & #405 (Review)">
               <OrgLogo owner="google" alt="Google" size="sm" />
               <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">Google</span>
             </a>
-            <a href={securityDisclosureHighlight.url} target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/70 hover:border-crimson-400/60 transition-colors" title="ColoredCow/portal #3887 (Security Report)">
+            <a href={securityDisclosureHighlight.url} target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="ColoredCow/portal #3887 (Security Report)">
               <OrgLogo owner="ColoredCow" alt="ColoredCow" size="sm" />
               <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">ColoredCow</span>
             </a>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/70 hover:border-crimson-400/60 transition-colors" title="FOSSASIA Org Member">
+            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="FOSSASIA Org Member">
               <OrgLogo owner="fossasia" alt="FOSSASIA" size="sm" />
               <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">FOSSASIA</span>
             </a>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/70 hover:border-crimson-400/60 transition-colors" title="Nous Research hermes-agent #117357">
+            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="Nous Research hermes-agent #117357">
               <OrgLogo owner="NousResearch" alt="Nous Research" size="sm" />
               <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">Nous</span>
             </a>
@@ -175,18 +175,18 @@ const snapshotStats = [
         </div>
 
         <!-- Right column: Portrait + 3 pillars -->
-        <div class="lg:col-span-5 lg:pl-12 hero-line-in" style="--hero-delay: 280ms;">
+        <div class="lg:col-span-5 lg:pl-12 hero-line-in" style="--hero-delay: 240ms;">
           <div class="tactical-card p-6 sm:p-8">
             <div class="flex items-center gap-4 pb-6 mb-6 border-b border-crimson-600/25">
               {profile.avatarPath && (
                 <img
                   src={withBase(profile.avatarPath)}
-                  alt={`Dark anime-style portrait representing ${profile.name}`}
+                  alt={`Portrait representing ${profile.name}`}
                   width="88"
                   height="88"
                   fetchpriority="high"
                   loading="eager"
-                  class="w-[84px] h-[84px] sm:w-[88px] sm:h-[88px] shrink-0 object-cover object-top border border-crimson-400/75 bg-obsidian-200 shadow-[0_0_24px_rgba(165,0,43,0.22)]"
+                  class="w-[84px] h-[84px] sm:w-[88px] sm:h-[88px] shrink-0 object-cover object-top border border-crimson-400/75 bg-obsidian-200"
                 />
               )}
               <div>
@@ -201,14 +201,14 @@ const snapshotStats = [
               </div>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-5">
               {profile.pillars.map((pillar, idx) => (
-                <div class={idx < profile.pillars.length - 1 ? 'pb-6 border-b border-white/8' : ''}>
-                  <p class="flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-crimson-300 mb-1.5">
-                    <span class="w-2 h-2 bg-crimson-400 inline-block" aria-hidden="true"></span>
+                <div class={idx < profile.pillars.length - 1 ? 'pb-5 border-b border-white/8' : ''}>
+                  <p class="flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
+                    <span class="w-1.5 h-1.5 bg-crimson-400 inline-block" aria-hidden="true"></span>
                     <span>{pillar.kicker}</span>
                   </p>
-                  <p class="text-xl font-bold leading-snug mb-1.5 text-ink-primary">
+                  <p class="text-lg font-bold leading-snug mb-1 text-ink-primary">
                     {pillar.title}
                   </p>
                   <p class="text-sm text-ink-secondary leading-relaxed">
@@ -223,46 +223,46 @@ const snapshotStats = [
     </div>
   </section>
 
-  <!-- ==================== ANIMATED TICKER STRIP ==================== -->
-  <div aria-hidden="true" class="border-y border-crimson-600/35 bg-obsidian-100/90 overflow-hidden py-3.5 select-none">
-    <div class="marquee-track flex items-center gap-8 w-max font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-secondary">
+  <!-- ==================== TICKER STRIP ==================== -->
+  <div aria-hidden="true" class="border-y border-crimson-600/35 bg-obsidian-100/95 overflow-hidden py-3 select-none">
+    <div class="marquee-track flex items-center gap-8 w-max font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink-secondary px-4 md:px-0">
       {[...tickerItems, ...tickerItems].map((item) => (
         <span class="inline-flex items-center gap-3 shrink-0">
-          <span class="w-1.5 h-1.5 bg-crimson-400 shadow-[0_0_8px_rgba(194,24,56,0.85)]"></span>
+          <span class="w-1.5 h-1.5 bg-crimson-400"></span>
           <span class={item.includes('COLOREDCOW') || item.includes('GOOGLE/AX') ? 'text-ink-primary' : ''}>{item}</span>
         </span>
       ))}
     </div>
   </div>
 
-  <!-- ==================== SPOTLIGHT + SNAPSHOT ==================== -->
+  <!-- ==================== DISCLOSURE SPOTLIGHT + SNAPSHOT ==================== -->
   <section aria-label="Security Disclosure and Snapshot" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 space-y-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
-      <div class="lg:col-span-5 tactical-card p-7 sm:p-8 flex flex-col justify-center">
-        <span class="inline-flex w-fit items-center px-3.5 py-1 rounded-full border border-crimson-400/55 bg-crimson-900/30 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-crimson-300 mb-4">
+      <div class="lg:col-span-5 tactical-card p-7 flex flex-col justify-center">
+        <span class="inline-flex w-fit items-center px-3 py-1 rounded-full border border-crimson-400/55 bg-crimson-900/30 font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-4">
           {profile.currentFocus.badge}
         </span>
         <p class="text-base text-ink-secondary leading-relaxed mb-4">
           {profile.currentFocus.statement}
         </p>
-        <p class="font-mono text-xs uppercase tracking-[0.16em] text-crimson-300">
-          // Break assumptions early. Harden before impact.
-        </p>
+        <a href={withBase('/research')} class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
+          Explore Research &amp; Disclosures →
+        </a>
       </div>
 
       <a
         href={securityDisclosureHighlight.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="lg:col-span-7 tactical-card tactical-card-featured p-7 sm:p-8 group block"
+        class="lg:col-span-7 tactical-card tactical-card-featured p-7 group block"
       >
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <OrgLogo owner={securityDisclosureHighlight.repo} alt={securityDisclosureHighlight.org} size="sm" />
-            <span class="font-mono text-[0.64rem] uppercase tracking-[0.16em] px-2.5 py-0.5 border border-rose-400/70 bg-rose-950/50 text-rose-200">
+            <span class="font-mono text-[0.64rem] uppercase tracking-[0.14em] px-2.5 py-0.5 border border-rose-400/70 bg-rose-950/50 text-rose-200">
               Verified Security Report
             </span>
-            <span class="font-mono text-[0.64rem] uppercase tracking-[0.14em] px-2 py-0.5 border border-emerald-500/40 bg-emerald-950/35 text-emerald-300">
+            <span class="font-mono text-[0.64rem] uppercase tracking-[0.12em] px-2 py-0.5 border border-emerald-500/40 bg-emerald-950/35 text-emerald-300">
               {securityDisclosureHighlight.status}
             </span>
           </div>
@@ -300,14 +300,14 @@ const snapshotStats = [
     </div>
   </section>
 
-  <!-- ==================== SELECTED BUILDS PREVIEW -> /projects ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+  <!-- ==================== FEATURED PROJECTS PREVIEW -> /projects ==================== -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
           01 // Selected Builds
         </p>
-        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.1em] text-ink-primary">
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
           Featured Projects
         </h2>
         <div class="accent-rule mt-4" aria-hidden="true"></div>
@@ -325,20 +325,56 @@ const snapshotStats = [
     </div>
   </section>
 
-  <!-- ==================== OPEN-SOURCE IMPACT PREVIEW -> /contributions ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+  <!-- ==================== ENGINEERING TIMELINE PREVIEW -> /timeline ==================== -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-          02 // External Proof
+          02 // Chronology
         </p>
-        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.1em] text-ink-primary">
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
+          Recent Milestones
+        </h2>
+        <div class="accent-rule mt-4" aria-hidden="true"></div>
+      </div>
+      <a href={withBase('/timeline')} class="btn-ghost-sharp shrink-0">
+        <span>Full Timeline ({timelineMilestones.length})</span>
+        <Icon name="arrow-right" class="w-4 h-4" />
+      </a>
+    </div>
+
+    <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+      {recentTimeline.map((item) => (
+        <li class="tactical-card p-5 flex flex-col">
+          <p class="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-crimson-300 mb-1.5">
+            {item.displayDate}
+          </p>
+          <h3 class="text-base font-bold text-ink-primary leading-snug mb-2">
+            {item.title}
+          </h3>
+          <p class="text-xs text-ink-secondary leading-relaxed flex-1">
+            {item.shortDescription}
+          </p>
+          <span class="tactical-tag w-fit mt-4">{item.category}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- ==================== OPEN-SOURCE IMPACT PREVIEW -> /contributions ==================== -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
+          03 // GitHub Dashboard &amp; Proof
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
           Open-Source Impact
         </h2>
         <div class="accent-rule mt-4" aria-hidden="true"></div>
       </div>
       <a href={withBase('/contributions')} class="btn-ghost-sharp shrink-0">
-        <span>Charts &amp; All 15+ Orgs</span>
+        <span>Dashboard &amp; All 15+ Orgs</span>
         <Icon name="arrow-right" class="w-4 h-4" />
       </a>
     </div>
@@ -370,12 +406,12 @@ const snapshotStats = [
   </section>
 
   <!-- ==================== CREDENTIALS & STACK PREVIEW -> /about ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
     <div class="tactical-card p-7 sm:p-10 reveal">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div class="lg:col-span-6">
           <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-            03 // Credentials &amp; Toolkit
+            04 // Credentials &amp; Toolkit
           </p>
           <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-[0.08em] text-ink-primary mb-4">
             Certified &amp; Hands-On
@@ -424,14 +460,14 @@ const snapshotStats = [
     </div>
   </section>
 
-  <!-- ==================== ARTICLES & RESEARCH PREVIEW -> /articles & /writing ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+  <!-- ==================== ARTICLES & RESEARCH PREVIEW ==================== -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch reveal">
       <div class="flex flex-col">
         <div class="flex items-end justify-between gap-4 mb-6">
           <div>
             <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-crimson-300 mb-1">
-              04 // Publications
+              05 // Publications
             </p>
             <h2 class="text-2xl font-bold uppercase tracking-[0.08em] text-ink-primary">
               Latest Articles
@@ -452,14 +488,14 @@ const snapshotStats = [
         <div class="flex items-end justify-between gap-4 mb-6">
           <div>
             <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-crimson-300 mb-1">
-              05 // Threat Research
+              06 // Engineering Research
             </p>
             <h2 class="text-2xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-              Technical Write-Ups
+              Research &amp; Write-Ups
             </h2>
           </div>
-          <a href={withBase('/writing')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
-            All Notes →
+          <a href={withBase('/research')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
+            Research Hub →
           </a>
         </div>
         <div class="grid grid-cols-1 gap-4 flex-1">

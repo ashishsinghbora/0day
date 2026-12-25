@@ -26,6 +26,7 @@ export interface ProjectEntry {
   featured: boolean;
   repoUrl: string;
   image?: string;
+  caseStudyUrl?: string;
   demoUrl?: string;
   docsUrl?: string;
   language: string;
@@ -52,6 +53,7 @@ export const projects: ProjectEntry[] = [
     origin: 'original',
     featured: true,
     image: '/images/projects/flashcore.webp',
+    caseStudyUrl: '/projects/flashcore',
     repoUrl: 'https://github.com/ashishsinghbora/Flashcore',
     docsUrl: 'https://github.com/ashishsinghbora/Flashcore/blob/main/ARCHITECTURE.md',
     language: 'Kotlin',
@@ -69,6 +71,7 @@ export const projects: ProjectEntry[] = [
     origin: 'original',
     featured: true,
     image: '/images/projects/samanvaya.webp',
+    caseStudyUrl: '/projects/samanvaya',
     repoUrl: 'https://github.com/ashishsinghbora/Samanvaya',
     docsUrl: 'https://github.com/ashishsinghbora/Samanvaya#readme',
     language: 'Python',
@@ -103,6 +106,7 @@ export const projects: ProjectEntry[] = [
     origin: 'original',
     featured: true,
     image: '/images/projects/ets.webp',
+    caseStudyUrl: '/projects/ets',
     repoUrl: 'https://github.com/ashishsinghbora/ETS',
     language: 'Shell',
     stack: ['Bash', 'Linux', 'Rclone', 'MergerFS', 'systemd', 'AES-256-GCM'],
@@ -119,6 +123,7 @@ export const projects: ProjectEntry[] = [
     origin: 'original',
     featured: true,
     image: '/images/projects/void.webp',
+    caseStudyUrl: '/projects/void',
     repoUrl: 'https://github.com/ashishsinghbora/Void',
     demoUrl: 'https://ashishsinghbora.github.io/Void/',
     language: 'Python',
@@ -136,6 +141,7 @@ export const projects: ProjectEntry[] = [
     origin: 'original',
     featured: true,
     image: '/images/projects/linkvault.webp',
+    caseStudyUrl: '/projects/linkvault',
     repoUrl: 'https://github.com/ashishsinghbora/LinkVault',
     demoUrl: 'https://ashishsinghbora.github.io/LinkVault/',
     docsUrl: 'https://github.com/ashishsinghbora/LinkVault/blob/main/docs/ARCHITECTURE.md',
@@ -335,6 +341,7 @@ export const projects: ProjectEntry[] = [
     status: 'Research',
     origin: 'org',
     featured: false,
+    caseStudyUrl: '/projects/arl',
     repoUrl: 'https://github.com/StellarResearch/ARL',
     language: 'Python',
     stack: ['Python', 'RL', 'PPO'],

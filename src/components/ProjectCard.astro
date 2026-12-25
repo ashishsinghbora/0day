@@ -100,15 +100,24 @@ const statusClass = statusColors[project.status] ?? 'border-crimson-600/40 text-
     ))}
   </div>
 
-  <div class="flex flex-wrap gap-2.5 pt-4 border-t border-white/8 mt-auto">
+  <div class="flex flex-wrap gap-2 pt-4 border-t border-white/8 mt-auto">
+    {project.caseStudyUrl && (
+      <a
+        href={withBase(project.caseStudyUrl)}
+        class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-crimson-400/75 bg-crimson-800/45 text-ink-primary hover:bg-crimson-700/60 hover:border-crimson-300 transition-colors"
+      >
+        <span>Case Study</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+    )}
     <a
       href={project.repoUrl}
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-crimson-400/60 bg-crimson-900/35 text-ink-primary hover:bg-crimson-700/45 hover:border-crimson-300 transition-colors"
+      class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-crimson-400/50 bg-crimson-900/25 text-ink-primary hover:bg-crimson-700/45 hover:border-crimson-300 transition-colors"
     >
       <Icon name="github" class="w-3.5 h-3.5" />
-      <span>Repository</span>
+      <span>Repo</span>
     </a>
     {(project.demoUrl || project.docsUrl) && (
       <a
@@ -118,7 +127,7 @@ const statusClass = statusColors[project.status] ?? 'border-crimson-600/40 text-
         class="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] px-3 py-2 border border-white/15 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/60 transition-colors"
       >
         <Icon name="external-link" class="w-3.5 h-3.5" />
-        <span>{project.demoUrl ? 'Live / Pages' : 'Docs'}</span>
+        <span>{project.demoUrl ? 'Demo' : 'Docs'}</span>
       </a>
     )}
   </div>

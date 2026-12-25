@@ -12,13 +12,26 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
-  backdrop?: 'home' | 'about' | 'contributions' | 'projects' | 'articles' | 'writing' | 'article';
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  backdrop?:
+    | 'home'
+    | 'about'
+    | 'contributions'
+    | 'projects'
+    | 'timeline'
+    | 'research'
+    | 'articles'
+    | 'writing'
+    | 'article';
 }
 
 const {
   title = `${profile.name} — ${profile.role}`,
   description = profile.intro,
-  ogImage = '/og-image.svg',
+  ogImage = '/og-image.png',
+  ogType = 'website',
+  publishedTime,
   backdrop = 'home',
 } = Astro.props;
 
@@ -38,8 +51,9 @@ const personJsonLd = {
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: `${profile.name} Portfolio`,
+  name: `0day — ${profile.name}`,
   url: profile.siteUrl,
+  description: profile.intro,
 };
 ---
 
@@ -48,32 +62,64 @@ const websiteJsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#020203" />
+    <meta name="theme-color" content="#030305" />
+    <meta name="author" content={profile.name} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 
+    <!-- Self-hosted variable fonts (zero third-party font waterfall) -->
+    <link
+      rel="preload"
+      href={withBase('/fonts/space-grotesk-latin.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={withBase('/fonts/jetbrains-mono-latin.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style
+      is:inline
+      set:html={`
+        @font-face {
+          font-family: 'Space Grotesk';
+          font-style: normal;
+          font-weight: 400 700;
+          font-display: swap;
+          src: url('${withBase('/fonts/space-grotesk-latin.woff2')}') format('woff2');
+        }
+        @font-face {
+          font-family: 'JetBrains Mono';
+          font-style: normal;
+          font-weight: 400 700;
+          font-display: swap;
+          src: url('${withBase('/fonts/jetbrains-mono-latin.woff2')}') format('woff2');
+        }
+      `}
+    />
+
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`0day — ${profile.name}`} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-
-    <!-- Typography (Space Grotesk + JetBrains Mono) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
 
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
@@ -92,56 +138,58 @@ const websiteJsonLd = {
 
     <Navigation currentPath={Astro.url.pathname} />
 
-    <!-- Subtle crimson pointer comet trail (desktop fine-pointer only; disabled under reduced motion) -->
-    <canvas
-      id="cursor-comet-canvas"
-      aria-hidden="true"
-      class="fixed inset-0 w-full h-full pointer-events-none z-[1300] mix-blend-screen hidden md:block"
-    ></canvas>
-
     <main id="main-content" class="relative z-10">
       <slot />
     </main>
 
     <Footer />
 
-    <!-- Scroll-to-top button (bottom-right to avoid overlapping mobile CTAs) -->
+    <!-- Back-to-top button -->
     <button
       id="scroll-to-top"
       type="button"
       aria-label="Back to top"
-      class="fixed bottom-6 right-5 sm:right-8 z-[1080] flex items-center justify-center w-11 h-11 rounded-[8px] bg-obsidian-100/88 backdrop-blur-md border border-crimson-600/45 text-ink-secondary hover:text-ink-primary hover:border-crimson-300 opacity-0 pointer-events-none transition-all duration-200 cursor-pointer"
+      class="fixed bottom-6 right-5 sm:right-8 z-[1080] flex items-center justify-center w-11 h-11 bg-obsidian-100/95 border border-crimson-600/50 text-ink-secondary hover:text-ink-primary hover:border-crimson-300 opacity-0 pointer-events-none transition-opacity duration-200 cursor-pointer"
     >
       <Icon name="arrow-up" class="w-4 h-4" />
     </button>
 
     <script>
-      // Minimal vanilla TS interactions
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const progressBar = document.getElementById('scroll-progress');
       const topBtn = document.getElementById('scroll-to-top');
 
+      let ticking = false;
       const updateScrollUI = () => {
         const doc = document.documentElement;
         const max = doc.scrollHeight - doc.clientHeight;
         const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressBar) progressBar.style.transform = `scaleX(${pct / 100})`;
         if (topBtn) {
           const show = window.scrollY > 420;
           topBtn.classList.toggle('opacity-0', !show);
           topBtn.classList.toggle('pointer-events-none', !show);
-          topBtn.classList.toggle('is-floating', show && !reducedMotion);
         }
+        ticking = false;
       };
 
-      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateScrollUI);
+          }
+        },
+        { passive: true }
+      );
       updateScrollUI();
 
       topBtn?.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
       });
 
-      // Slide-over drawer controls
+      // Accessible slide-over drawer
       const toggleBtn = document.getElementById('drawer-toggle');
       const drawer = document.getElementById('nav-drawer');
       const backdrop = document.getElementById('drawer-backdrop');
@@ -181,7 +229,7 @@ const websiteJsonLd = {
         }
       });
 
-      // Subtle staggered scroll reveal (respects prefers-reduced-motion)
+      // Lightweight one-shot reveal observer
       const reveals = document.querySelectorAll<HTMLElement>('.reveal');
       if (reducedMotion || !('IntersectionObserver' in window)) {
         reveals.forEach((el) => el.classList.add('is-visible'));
@@ -195,123 +243,9 @@ const websiteJsonLd = {
               }
             });
           },
-          { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+          { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
         );
-        reveals.forEach((el) => {
-          observer.observe(el);
-          // Gently stagger direct cards inside reveal grids
-          el.querySelectorAll<HTMLElement>(':scope > .tactical-card, :scope > .editorial-card, :scope > a').forEach(
-            (child, idx) => {
-              child.style.setProperty('--reveal-delay', `${Math.min(idx * 55, 330)}ms`);
-            }
-          );
-        });
-      }
-
-      // Click ripple effect on sharp CTAs
-      if (!reducedMotion) {
-        document.querySelectorAll<HTMLElement>('.btn-primary-sharp, .btn-ghost-sharp').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            const rect = btn.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            const ripple = document.createElement('span');
-            ripple.className = 'btn-ripple';
-            ripple.style.width = `${size}px`;
-            ripple.style.height = `${size}px`;
-            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-            btn.appendChild(ripple);
-            ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-          });
-        });
-      }
-
-      // Smooth count-up animation for KPI counters
-      const counters = document.querySelectorAll<HTMLElement>('[data-count-to]');
-      if (!reducedMotion && 'IntersectionObserver' in window && counters.length > 0) {
-        const countObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const el = entry.target as HTMLElement;
-              const target = Number(el.dataset.countTo || 0);
-              if (!Number.isFinite(target) || target <= 0) return;
-              const duration = 950;
-              const start = performance.now();
-              const tick = (now: number) => {
-                const progress = Math.min(1, (now - start) / duration);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                el.textContent = Math.round(target * eased).toLocaleString();
-                if (progress < 1) requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
-              countObserver.unobserve(el);
-            });
-          },
-          { threshold: 0.3 }
-        );
-        counters.forEach((el) => countObserver.observe(el));
-      }
-
-      // Subtle crimson pointer comet trail (fine-pointer desktop only)
-      const canvas = document.getElementById('cursor-comet-canvas') as HTMLCanvasElement | null;
-      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (canvas && isFinePointer && !reducedMotion) {
-        const ctx = canvas.getContext('2d');
-        const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = window.innerWidth * dpr;
-          canvas.height = window.innerHeight * dpr;
-          ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
-
-        const points: Array<{ x: number; y: number; life: number }> = [];
-        let lastX = -999;
-        let lastY = -999;
-        let rafId = 0;
-
-        const render = () => {
-          if (!ctx) return;
-          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-          for (let i = points.length - 1; i >= 0; i--) {
-            points[i].life -= 0.045;
-            if (points[i].life <= 0) points.splice(i, 1);
-          }
-          if (points.length > 1) {
-            for (let i = 1; i < points.length; i++) {
-              const p0 = points[i - 1];
-              const p1 = points[i];
-              const alpha = p1.life * 0.42;
-              ctx.beginPath();
-              ctx.moveTo(p0.x, p0.y);
-              ctx.lineTo(p1.x, p1.y);
-              ctx.strokeStyle = `rgba(194, 24, 56, ${alpha.toFixed(3)})`;
-              ctx.lineWidth = Math.max(0.8, p1.life * 3.2);
-              ctx.lineCap = 'round';
-              ctx.stroke();
-            }
-          }
-          if (points.length > 0) {
-            rafId = requestAnimationFrame(render);
-          } else {
-            rafId = 0;
-          }
-        };
-
-        window.addEventListener(
-          'pointermove',
-          (e) => {
-            if (Math.hypot(e.clientX - lastX, e.clientY - lastY) < 4) return;
-            lastX = e.clientX;
-            lastY = e.clientY;
-            points.push({ x: e.clientX, y: e.clientY, life: 1 });
-            if (points.length > 24) points.shift();
-            if (!rafId) rafId = requestAnimationFrame(render);
-          },
-          { passive: true }
-        );
+        reveals.forEach((el) => observer.observe(el));
       }
     </script>
   </body>
