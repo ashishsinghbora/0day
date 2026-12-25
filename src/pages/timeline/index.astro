@@ -6,40 +6,34 @@ import { withBase } from '@/utils/url';
 import {
   timelineMilestones,
   timelineCategories,
+  timelineMaturities,
 } from '@/data/timeline';
 
-const years = Array.from(new Set(timelineMilestones.map((m) => m.year))).sort((a, b) => b - a);
-const projects = Array.from(new Set(timelineMilestones.map((m) => m.project))).sort();
+const sorted = [...timelineMilestones].sort((a, b) => b.date.localeCompare(a.date));
+const featuredLatest = sorted.slice(0, 5);
+const olderMilestones = sorted.slice(5);
 
-const statusClass: Record<string, string> = {
-  Completed: 'border-emerald-500/45 bg-emerald-950/35 text-emerald-300',
-  'In Progress': 'border-amber-500/45 bg-amber-950/35 text-amber-300',
-  Research: 'border-sky-500/45 bg-sky-950/35 text-sky-300',
-  Paused: 'border-white/20 bg-white/5 text-ink-secondary',
-  Archived: 'border-white/15 bg-white/5 text-ink-muted',
+const allYears = Array.from(new Set(sorted.map((m) => m.year))).sort((a, b) => b - a);
+const olderYears = Array.from(new Set(olderMilestones.map((m) => m.year))).sort((a, b) => b - a);
+const projects = Array.from(new Set(sorted.map((m) => m.project))).sort();
+
+const maturityStyle: Record<string, string> = {
+  Started: 'border-white/25 bg-white/5 text-ink-secondary',
+  Implemented: 'border-amber-500/45 bg-amber-950/35 text-amber-300',
+  Validated: 'border-emerald-500/45 bg-emerald-950/35 text-emerald-300',
+  Released: 'border-sky-500/45 bg-sky-950/35 text-sky-300',
 };
 
-const markerColor: Record<string, string> = {
-  Projects: 'bg-crimson-400 border-crimson-300',
-  Research: 'bg-sky-400 border-sky-200',
-  'Open Source': 'bg-emerald-400 border-emerald-200',
-  Cybersecurity: 'bg-rose-400 border-rose-200',
-  'AI / Machine Learning': 'bg-violet-400 border-violet-200',
-  'Linux / Systems': 'bg-amber-400 border-amber-200',
-  Hardware: 'bg-orange-400 border-orange-200',
-  Learning: 'bg-ink-secondary border-ink-primary',
-};
-
-const groupedByYear = years.map((year) => ({
+const groupedOlder = olderYears.map((year) => ({
   year,
-  items: timelineMilestones.filter((m) => m.year === year),
+  items: olderMilestones.filter((m) => m.year === year),
 }));
 ---
 
 <BaseLayout
   backdrop="timeline"
   title="Engineering Timeline — Ashish Singh Bora"
-  description="Chronological engineering journey covering original systems projects, open-source PRs, responsible disclosures, research milestones, and certifications."
+  description="Chronological engineering journey with newest milestones highlighted, collapsed year archives, maturity labels, and category/project/year filters."
 >
   <section class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20">
     <a
@@ -51,41 +45,70 @@ const groupedByYear = years.map((year) => ({
     </a>
 
     <SectionHeading
-      kicker="Chronology // Verified Milestones"
+      kicker="Chronology // Manual Verified Record"
       title="Engineering Timeline"
-      subtitle="Newest-first record of systems projects, open-source contributions, security disclosures, research, and verified learning. Manually authored milestones are kept separate from automated GitHub snapshots."
+      subtitle="Newest five milestones shown prominently; older entries are grouped by year and collapsed by default. Manually documented milestones stay separate from automated GitHub activity."
     />
 
-    <!-- Filters Bar -->
-    <div class="tactical-card p-5 sm:p-6 mb-12 space-y-4">
+    <!-- Maturity legend -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8 text-xs">
+      <div class="p-3 border border-white/10 bg-obsidian-200/70">
+        <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${maturityStyle.Started}`}>Started</span>
+        <p class="text-ink-muted mt-1.5">Initial implementation or studies began.</p>
+      </div>
+      <div class="p-3 border border-white/10 bg-obsidian-200/70">
+        <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${maturityStyle.Implemented}`}>Implemented</span>
+        <p class="text-ink-muted mt-1.5">Core functionality exists in code.</p>
+      </div>
+      <div class="p-3 border border-white/10 bg-obsidian-200/70">
+        <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${maturityStyle.Validated}`}>Validated</span>
+        <p class="text-ink-muted mt-1.5">Tests, review, merge, or external check done.</p>
+      </div>
+      <div class="p-3 border border-white/10 bg-obsidian-200/70">
+        <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${maturityStyle.Released}`}>Released</span>
+        <p class="text-ink-muted mt-1.5">Formally published version tag (none yet).</p>
+      </div>
+    </div>
+
+    <!-- Year Jump Nav + Filters -->
+    <div class="tactical-card p-5 sm:p-6 mb-10 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-white/8">
+        <span class="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-ink-muted mr-1">
+          Jump to Year:
+        </span>
+        {allYears.map((y) => (
+          <a
+            href={`#year-${y}`}
+            class="font-mono text-[0.68rem] px-2.5 py-1 border border-white/15 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/60"
+          >
+            {y}
+          </a>
+        ))}
+      </div>
+
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filter milestones by category">
         <button
           type="button"
           data-cat-filter="All"
-          class="tl-cat-btn px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.1em] border border-crimson-400 bg-crimson-800/50 text-ink-primary cursor-pointer"
+          class="tl-cat-btn px-3 py-1.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] border border-crimson-400 bg-crimson-800/50 text-ink-primary cursor-pointer"
         >
-          All ({timelineMilestones.length})
+          All ({sorted.length})
         </button>
         {timelineCategories.map((cat) => (
           <button
             type="button"
             data-cat-filter={cat}
-            class="tl-cat-btn px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.1em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary hover:border-crimson-400/60 cursor-pointer"
+            class="tl-cat-btn px-3 py-1.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] border border-white/15 bg-obsidian-200 text-ink-secondary hover:text-ink-primary cursor-pointer"
           >
             {cat}
           </button>
         ))}
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/8">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t border-white/8">
         <label class="block">
-          <span class="block font-mono text-[0.62rem] uppercase tracking-[0.16em] text-ink-muted mb-1">
-            Project
-          </span>
-          <select
-            id="tl-project-filter"
-            class="w-full px-3 py-2 bg-obsidian-200 border border-white/15 text-sm text-ink-primary focus:border-crimson-400"
-          >
+          <span class="block font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Project</span>
+          <select id="tl-project-filter" class="w-full px-3 py-2 bg-obsidian-200 border border-white/15 text-sm text-ink-primary">
             <option value="All">All Projects</option>
             {projects.map((p) => (
               <option value={p}>{p}</option>
@@ -94,23 +117,28 @@ const groupedByYear = years.map((year) => ({
         </label>
 
         <label class="block">
-          <span class="block font-mono text-[0.62rem] uppercase tracking-[0.16em] text-ink-muted mb-1">
-            Year
-          </span>
-          <select
-            id="tl-year-filter"
-            class="w-full px-3 py-2 bg-obsidian-200 border border-white/15 text-sm text-ink-primary focus:border-crimson-400"
-          >
+          <span class="block font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Year</span>
+          <select id="tl-year-filter" class="w-full px-3 py-2 bg-obsidian-200 border border-white/15 text-sm text-ink-primary">
             <option value="All">All Years</option>
-            {years.map((y) => (
+            {allYears.map((y) => (
               <option value={String(y)}>{y}</option>
+            ))}
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="block font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Maturity</span>
+          <select id="tl-maturity-filter" class="w-full px-3 py-2 bg-obsidian-200 border border-white/15 text-sm text-ink-primary">
+            <option value="All">All States</option>
+            {timelineMaturities.map((m) => (
+              <option value={m}>{m}</option>
             ))}
           </select>
         </label>
 
         <div class="flex items-end justify-between sm:justify-end gap-3 pb-1">
           <span id="tl-count" class="font-mono text-xs text-ink-muted">
-            Showing {timelineMilestones.length} milestones
+            {sorted.length} milestones
           </span>
           <button
             type="button"
@@ -123,156 +151,201 @@ const groupedByYear = years.map((year) => ({
       </div>
     </div>
 
-    <!-- Empty state -->
     <div id="tl-empty" class="hidden tactical-card p-10 text-center">
       <p class="font-mono text-xs uppercase tracking-[0.18em] text-crimson-300 mb-2">No Matches</p>
-      <p class="text-sm text-ink-secondary">No milestones match the selected filters. Try resetting to view the full timeline.</p>
+      <p class="text-sm text-ink-secondary">No milestones match the selected filters.</p>
     </div>
 
-    <!-- Chronological Year Groups -->
-    <div class="space-y-12" id="tl-groups">
-      {groupedByYear.map((group) => (
-        <div class="tl-year-group" data-year-group={String(group.year)}>
-          <div class="flex items-center gap-4 mb-6">
-            <h2 class="font-mono text-2xl font-bold tracking-[0.12em] text-ink-primary">
-              {group.year}
-            </h2>
-            <div class="h-px flex-1 bg-gradient-to-r from-crimson-400/70 to-transparent" aria-hidden="true"></div>
-            <span class="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink-muted">
-              {group.items.length} {group.items.length === 1 ? 'milestone' : 'milestones'}
+    <!-- Newest 5 Highlighted Milestones -->
+    <div id="tl-latest" class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <h2 class="font-mono text-sm uppercase tracking-[0.2em] text-crimson-300">
+          Latest 5 Milestones
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-r from-crimson-400/70 to-transparent" aria-hidden="true"></div>
+      </div>
+
+      <ol class="relative border-l border-crimson-500/60 pl-6 sm:pl-9 space-y-5">
+        {featuredLatest.map((item) => (
+          <li
+            class="tl-item relative"
+            data-category={item.category}
+            data-project={item.project}
+            data-year={String(item.year)}
+            data-maturity={item.maturity}
+          >
+            <span
+              aria-hidden="true"
+              class={`absolute -left-[31px] sm:-left-[43px] top-6 w-3 h-3 rounded-full border-2 ${item.major ? 'bg-crimson-300 border-ink-primary' : 'bg-crimson-400 border-crimson-200'}`}
+            ></span>
+
+            <details class={`tactical-card group overflow-hidden ${item.major ? 'tactical-card-featured' : ''}`} open={item.id === featuredLatest[0]?.id}>
+              <summary class="p-5 sm:p-6 cursor-pointer select-none">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300">
+                      {item.displayDate}
+                    </span>
+                    {item.major && (
+                      <span class="font-mono text-[0.58rem] uppercase tracking-[0.12em] px-2 py-0.5 bg-crimson-800/65 border border-crimson-400/70 text-ink-primary">
+                        Major
+                      </span>
+                    )}
+                    <span class="tactical-tag">{item.category}</span>
+                    <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${maturityStyle[item.maturity]}`}>
+                      {item.maturity}
+                    </span>
+                  </div>
+                  <span class="font-mono text-[0.64rem] text-ink-muted">
+                    <span class="group-open:hidden">Expand +</span>
+                    <span class="hidden group-open:inline">Hide −</span>
+                  </span>
+                </div>
+
+                <h3 class="text-lg sm:text-xl font-bold text-ink-primary leading-snug">
+                  {item.title}
+                </h3>
+                <p class="text-sm text-ink-secondary leading-relaxed mt-2">
+                  {item.shortDescription}
+                </p>
+              </summary>
+
+              <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-white/8 space-y-4 bg-obsidian-200/45">
+                {item.detailedDescription && (
+                  <p class="text-sm text-ink-secondary leading-relaxed">{item.detailedDescription}</p>
+                )}
+                {item.achievements && item.achievements.length > 0 && (
+                  <ul class="list-disc pl-5 space-y-1 text-sm text-ink-secondary">
+                    {item.achievements.map((ach) => <li>{ach}</li>)}
+                  </ul>
+                )}
+                <div class="flex flex-wrap gap-1.5">
+                  {item.technologies.map((tech) => <span class="tactical-tag">{tech}</span>)}
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                  {item.caseStudyUrl && (
+                    <a href={withBase(item.caseStudyUrl)} class="btn-primary-sharp text-[0.66rem] py-2 px-3.5">
+                      <span>Case Study</span>
+                      <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {item.repositoryUrl && (
+                    <a href={item.repositoryUrl} target="_blank" rel="noopener noreferrer" class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5">
+                      <Icon name="github" class="w-3.5 h-3.5" />
+                      <span>Evidence</span>
+                    </a>
+                  )}
+                  {item.demoUrl && (
+                    <a href={item.demoUrl} target="_blank" rel="noopener noreferrer" class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5">
+                      <span>Live / Verify</span>
+                      <Icon name="external-link" class="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {item.articleUrl && (
+                    <a
+                      href={withBase(item.articleUrl)}
+                      target={item.articleUrl.startsWith('http') ? '_blank' : undefined}
+                      rel={item.articleUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5"
+                    >
+                      <span>Write-Up</span>
+                      <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- Older Milestones Collapsed by Year -->
+    <div class="space-y-4" id="tl-archive">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-ink-muted mb-2">
+        Earlier Milestones (Collapsed by Default)
+      </p>
+
+      {groupedOlder.map((group) => (
+        <details
+          id={`year-${group.year}`}
+          class="tl-year-group tactical-card"
+          data-year-group={String(group.year)}
+        >
+          <summary class="p-5 sm:p-6 cursor-pointer select-none flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-xl font-bold tracking-[0.1em] text-ink-primary">
+                {group.year}
+              </span>
+              <span class="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink-muted">
+                {group.items.length} {group.items.length === 1 ? 'milestone' : 'milestones'}
+              </span>
+            </div>
+            <span class="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-crimson-300">
+              Toggle Year ▾
             </span>
-          </div>
+          </summary>
 
-          <ol class="relative border-l border-crimson-600/45 pl-6 sm:pl-9 space-y-6">
-            {group.items.map((item) => (
-              <li
-                class="tl-item relative"
-                data-category={item.category}
-                data-project={item.project}
-                data-year={String(item.year)}
-              >
-                <span
-                  aria-hidden="true"
-                  class={`absolute -left-[31px] sm:-left-[43px] top-6 w-3 h-3 rounded-full border-2 ${markerColor[item.category] ?? 'bg-crimson-400 border-crimson-200'}`}
-                ></span>
+          <div class="px-5 sm:px-7 pb-7 pt-2 border-t border-white/8">
+            <ol class="relative border-l border-crimson-600/40 pl-6 sm:pl-8 space-y-5 mt-4">
+              {group.items.map((item) => (
+                <li
+                  class="tl-item relative"
+                  data-category={item.category}
+                  data-project={item.project}
+                  data-year={String(item.year)}
+                  data-maturity={item.maturity}
+                >
+                  <span
+                    aria-hidden="true"
+                    class={`absolute -left-[30px] sm:-left-[38px] top-1.5 w-2.5 h-2.5 rounded-full border ${item.major ? 'bg-crimson-300 border-ink-primary' : 'bg-crimson-500 border-crimson-300'}`}
+                  ></span>
 
-                <details class="tactical-card group overflow-hidden">
-                  <summary class="p-5 sm:p-6 cursor-pointer select-none focus-visible:outline-none">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300">
-                          {item.displayDate}
+                  <div class="p-4 border border-white/8 bg-obsidian-200/60">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span class="font-mono text-[0.64rem] text-crimson-300">{item.displayDate}</span>
+                      {item.major && (
+                        <span class="font-mono text-[0.56rem] uppercase tracking-[0.1em] px-1.5 py-0.5 bg-crimson-800/50 border border-crimson-400/60 text-ink-primary">
+                          Major
                         </span>
-                        <span class="tactical-tag">{item.category}</span>
-                        <span class={`font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border ${statusClass[item.status]}`}>
-                          {item.status}
-                        </span>
-                      </div>
-                      <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-muted group-open:text-crimson-300">
-                        <span class="group-open:hidden">Details +</span>
-                        <span class="hidden group-open:inline">Hide −</span>
+                      )}
+                      <span class="tactical-tag text-[0.6rem]">{item.category}</span>
+                      <span class={`font-mono text-[0.58rem] uppercase tracking-[0.1em] px-1.5 py-0.5 border ${maturityStyle[item.maturity]}`}>
+                        {item.maturity}
                       </span>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                      <div class="flex-1 min-w-0">
-                        <h3 class="text-lg sm:text-xl font-bold text-ink-primary leading-snug">
-                          {item.title}
-                        </h3>
-                        <p class="font-mono text-[0.68rem] text-ink-muted mt-1">
-                          Project: <span class="text-ink-secondary">{item.project}</span>
-                        </p>
-                        <p class="text-sm text-ink-secondary leading-relaxed mt-2.5">
-                          {item.shortDescription}
-                        </p>
-                      </div>
-                      {item.image && (
-                        <img
-                          src={withBase(item.image)}
-                          alt={`${item.project} thumbnail`}
-                          width="176"
-                          height="99"
-                          loading="lazy"
-                          decoding="async"
-                          class="w-full sm:w-44 aspect-video object-cover border border-white/10 shrink-0"
-                        />
-                      )}
-                    </div>
-                  </summary>
-
-                  <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-white/8 space-y-4 bg-obsidian-200/45">
+                    <h3 class="text-base font-bold text-ink-primary mb-1">{item.title}</h3>
+                    <p class="text-xs text-ink-secondary leading-relaxed mb-2.5">
+                      {item.shortDescription}
+                    </p>
                     {item.detailedDescription && (
-                      <p class="text-sm text-ink-secondary leading-relaxed">
-                        {item.detailedDescription}
-                      </p>
+                      <p class="text-xs text-ink-muted leading-relaxed mb-3">{item.detailedDescription}</p>
                     )}
 
-                    {item.achievements && item.achievements.length > 0 && (
-                      <div>
-                        <p class="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-crimson-300 mb-2">
-                          Key Outcomes
-                        </p>
-                        <ul class="list-disc pl-5 space-y-1 text-sm text-ink-secondary">
-                          {item.achievements.map((ach) => (
-                            <li>{ach}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div class="flex flex-wrap gap-1.5">
-                      {item.technologies.map((tech) => (
-                        <span class="tactical-tag">{tech}</span>
-                      ))}
-                    </div>
-
-                    <div class="flex flex-wrap gap-2.5 pt-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       {item.caseStudyUrl && (
-                        <a href={withBase(item.caseStudyUrl)} class="btn-primary-sharp text-[0.66rem] py-2 px-3.5">
-                          <span>Read Case Study</span>
-                          <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                        <a href={withBase(item.caseStudyUrl)} class="font-mono text-[0.64rem] text-crimson-300 hover:text-ink-primary underline underline-offset-2">
+                          Case Study →
                         </a>
                       )}
                       {item.repositoryUrl && (
-                        <a
-                          href={item.repositoryUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5"
-                        >
-                          <Icon name="github" class="w-3.5 h-3.5" />
-                          <span>Repository</span>
+                        <a href={item.repositoryUrl} target="_blank" rel="noopener noreferrer" class="font-mono text-[0.64rem] text-ink-secondary hover:text-ink-primary underline underline-offset-2">
+                          Repository ↗
                         </a>
                       )}
                       {item.demoUrl && (
-                        <a
-                          href={item.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5"
-                        >
-                          <Icon name="external-link" class="w-3.5 h-3.5" />
-                          <span>Live / Verify</span>
-                        </a>
-                      )}
-                      {item.articleUrl && (
-                        <a
-                          href={withBase(item.articleUrl)}
-                          target={item.articleUrl.startsWith('http') ? '_blank' : undefined}
-                          rel={item.articleUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                          class="btn-ghost-sharp text-[0.66rem] py-2 px-3.5"
-                        >
-                          <span>Article</span>
-                          <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                        <a href={item.demoUrl} target="_blank" rel="noopener noreferrer" class="font-mono text-[0.64rem] text-ink-secondary hover:text-ink-primary underline underline-offset-2">
+                          Live / Verify ↗
                         </a>
                       )}
                     </div>
                   </div>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </details>
       ))}
     </div>
   </section>
@@ -281,17 +354,26 @@ const groupedByYear = years.map((year) => ({
     const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.tl-cat-btn'));
     const projectSelect = document.getElementById('tl-project-filter') as HTMLSelectElement | null;
     const yearSelect = document.getElementById('tl-year-filter') as HTMLSelectElement | null;
+    const maturitySelect = document.getElementById('tl-maturity-filter') as HTMLSelectElement | null;
     const resetBtn = document.getElementById('tl-reset');
     const countEl = document.getElementById('tl-count');
     const emptyEl = document.getElementById('tl-empty');
+    const latestBox = document.getElementById('tl-latest');
     const items = Array.from(document.querySelectorAll<HTMLElement>('.tl-item'));
-    const yearGroups = Array.from(document.querySelectorAll<HTMLElement>('.tl-year-group'));
+    const yearGroups = Array.from(document.querySelectorAll<HTMLDetailsElement>('.tl-year-group'));
 
     let selectedCat = 'All';
 
     const applyFilters = () => {
       const selectedProj = projectSelect?.value || 'All';
       const selectedYear = yearSelect?.value || 'All';
+      const selectedMat = maturitySelect?.value || 'All';
+      const filtering =
+        selectedCat !== 'All' ||
+        selectedProj !== 'All' ||
+        selectedYear !== 'All' ||
+        selectedMat !== 'All';
+
       let visible = 0;
 
       catBtns.forEach((btn) => {
@@ -305,21 +387,28 @@ const groupedByYear = years.map((year) => ({
       });
 
       items.forEach((el) => {
-        const matchCat = selectedCat === 'All' || el.dataset.category === selectedCat;
-        const matchProj = selectedProj === 'All' || el.dataset.project === selectedProj;
-        const matchYear = selectedYear === 'All' || el.dataset.year === selectedYear;
-        const show = matchCat && matchProj && matchYear;
+        const show =
+          (selectedCat === 'All' || el.dataset.category === selectedCat) &&
+          (selectedProj === 'All' || el.dataset.project === selectedProj) &&
+          (selectedYear === 'All' || el.dataset.year === selectedYear) &&
+          (selectedMat === 'All' || el.dataset.maturity === selectedMat);
         el.classList.toggle('hidden', !show);
         if (show) visible += 1;
       });
 
+      if (latestBox) {
+        const hasLatestVisible = latestBox.querySelectorAll('.tl-item:not(.hidden)').length > 0;
+        latestBox.classList.toggle('hidden', !hasLatestVisible);
+      }
+
       yearGroups.forEach((grp) => {
         const hasVisible = grp.querySelectorAll('.tl-item:not(.hidden)').length > 0;
         grp.classList.toggle('hidden', !hasVisible);
+        if (filtering && hasVisible) grp.open = true;
       });
 
       if (countEl) {
-        countEl.textContent = `Showing ${visible} ${visible === 1 ? 'milestone' : 'milestones'}`;
+        countEl.textContent = `${visible} ${visible === 1 ? 'milestone' : 'milestones'}`;
       }
       emptyEl?.classList.toggle('hidden', visible > 0);
     };
@@ -332,10 +421,13 @@ const groupedByYear = years.map((year) => ({
     });
     projectSelect?.addEventListener('change', applyFilters);
     yearSelect?.addEventListener('change', applyFilters);
+    maturitySelect?.addEventListener('change', applyFilters);
     resetBtn?.addEventListener('click', () => {
       selectedCat = 'All';
       if (projectSelect) projectSelect.value = 'All';
       if (yearSelect) yearSelect.value = 'All';
+      if (maturitySelect) maturitySelect.value = 'All';
+      yearGroups.forEach((grp) => (grp.open = false));
       applyFilters();
     });
   </script>

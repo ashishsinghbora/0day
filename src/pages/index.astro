@@ -2,75 +2,61 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
-import ArticleCard from '@/components/ArticleCard.astro';
 import OrgLogo from '@/components/OrgLogo.astro';
 import TechLogo from '@/components/TechLogo.astro';
-import CertLogo from '@/components/CertLogo.astro';
 import Icon from '@/components/Icon.astro';
 import { withBase } from '@/utils/url';
 import { profile } from '@/data/profile';
 import { socialLinks } from '@/data/social';
-import { projects, projectStats } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { articles } from '@/data/articles';
-import { timelineMilestones } from '@/data/timeline';
-import {
-  externalContributions,
-  securityDisclosureHighlight,
-} from '@/data/contributions';
-import contribSnapshot from '@/data/contributions-snapshot.json';
-import { monkeytypeStats } from '@/data/monkeytype';
+import { externalContributions, securityDisclosureHighlight } from '@/data/contributions';
+import { canonicalMetrics } from '@/data/metrics';
 
-const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
-const topContributions = externalContributions.slice(0, 3);
-const recentTimeline = timelineMilestones.slice(0, 4);
-const latestArticles = articles.filter((a) => a.verified).slice(0, 2);
-const latestWriteUps = (await getCollection('writing'))
-  .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 2);
+// Tier 4: Cybersecurity-focused projects
+const securityProjectSlugs = ['mailradar', 'void', 'sr-onionscan'];
+const securityProjects = securityProjectSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-const coreTechPreview = [
-  'Python', 'TypeScript', 'Go', 'Kotlin', 'Bash', 'Linux',
-  'Docker', 'PyTorch', 'Astro', 'React', 'Tailwind CSS', 'PostgreSQL',
-];
+// Tier 6: Other engineering projects (supporting systems & AI)
+const otherProjectSlugs = ['flashcore', 'samanvaya', 'ets'];
+const otherProjects = otherProjectSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-const tickerItems = [
-  'FIND THE FLAW. SHIP THE FIX.',
-  'GOOGLE/AX PR #403 · MERGED',
-  'COLOREDCOW/PORTAL #3887 · DISCLOSURE',
-  `${contribSnapshot.totalContributions.toLocaleString()} GITHUB CONTRIBUTIONS (1Y)`,
-  `${contribSnapshot.totals.externalMergedPRs} EXTERNAL MERGED PRs`,
-  'FOSSASIA ORG MEMBER',
-  `MONKEYTYPE ${monkeytypeStats.peakWpm} WPM · ${monkeytypeStats.leaderboards[0].percentile.toUpperCase()} (60S)`,
-  '6 DEEP PROJECT CASE STUDIES',
-];
+// Tier 3: Selected external security & open-source contributions
+const selectedExternal = [
+  externalContributions.find((c) => c.repo === 'google/ax'),
+  externalContributions.find((c) => c.repo === 'TechNexusOrg/platform'),
+  externalContributions.find((c) => c.repo === 'LazyKaddu/FluxClusture'),
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
 
-const snapshotStats = [
-  {
-    value: contribSnapshot.totalContributions.toLocaleString(),
-    label: '1Y Contributions',
-    detail: `${contribSnapshot.totals.commits} commits · ${contribSnapshot.totals.prs} PRs · ${contribSnapshot.totals.issues} issues`,
-  },
-  {
-    value: String(contribSnapshot.totals.externalMergedPRs),
-    label: 'External Merged PRs',
-    detail: `Across ${contribSnapshot.totals.externalRepos} external repos (+${contribSnapshot.totals.externalOpenPRs} open).`,
-  },
-  {
-    value: String(projectStats.originalCount),
-    label: 'Original Projects',
-    detail: `Plus ${projectStats.forkCount} forks & ${projectStats.orgCount} org repos (${projects.length} total).`,
-  },
-  {
-    value: `${monkeytypeStats.peakWpm}`,
-    label: 'Peak WPM',
-    detail: `Monkeytype ${monkeytypeStats.leaderboards[0].percentile} (60s English, ${monkeytypeStats.testsCompleted.toLocaleString()} tests).`,
-  },
+// Tier 5: Technical research & articles
+const writeUps = (await getCollection('writing')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+const rootCauseSlugs = new Set([
+  'defending-ssrf-ipv4-mapped-ipv6',
+  'hardening-vite-dev-servers-and-lockfiles',
+  'validating-fat32-gpt-metadata-writes',
+]);
+const topResearch = writeUps.filter((w) => rootCauseSlugs.has(w.id)).slice(0, 2);
+const topArticles = articles.filter((a) => a.verified).slice(0, 2);
+
+const coreSecurityTech = [
+  'Python', 'Go', 'Kotlin', 'TypeScript', 'Bash', 'Linux',
+  'Docker', 'GitHub Actions', 'pytest', 'SQLite',
 ];
 ---
 
-<BaseLayout backdrop="home">
-  <!-- ==================== HERO SECTION ==================== -->
-  <section id="hero" class="relative min-h-[96svh] flex items-center pt-28 pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
+<BaseLayout
+  backdrop="home"
+  title="Ashish Singh Bora — Cybersecurity Researcher & Engineer"
+  description={profile.intro}
+>
+  <!-- ==================== 1. CYBERSECURITY IDENTITY & INTRO ==================== -->
+  <section id="hero" class="relative min-h-[88svh] flex items-center pt-28 pb-16 lg:pt-24 lg:pb-20 overflow-hidden">
     <img
       src={withBase('/images/hero-bg.webp')}
       alt=""
@@ -85,58 +71,47 @@ const snapshotStats = [
     <div
       class="absolute inset-0 pointer-events-none"
       aria-hidden="true"
-      style="background: linear-gradient(90deg, rgba(3,3,5,0.94) 0%, rgba(3,3,5,0.78) 50%, rgba(3,3,5,0.34) 100%), linear-gradient(180deg, rgba(3,3,5,0.45) 0%, transparent 25%, transparent 74%, rgba(3,3,5,0.98) 100%);"
+      style="background: linear-gradient(90deg, rgba(3,3,5,0.95) 0%, rgba(3,3,5,0.8) 52%, rgba(3,3,5,0.38) 100%), linear-gradient(180deg, rgba(3,3,5,0.45) 0%, transparent 25%, transparent 74%, rgba(3,3,5,0.98) 100%);"
     ></div>
     <div class="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
 
     <div class="relative max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-0 items-center">
-        <!-- Left column -->
         <div class="lg:col-span-7 lg:pr-12 lg:border-r lg:border-crimson-600/35">
-          <div class="hero-line-in inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-crimson-600/50 bg-obsidian-100/90 mb-7" style="--hero-delay: 40ms;">
+          <div class="hero-line-in inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-crimson-600/50 bg-obsidian-100/90 mb-6" style="--hero-delay: 40ms;">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
             <span class="font-mono text-[0.65rem] sm:text-[0.68rem] uppercase tracking-[0.14em] text-ink-secondary">
-              {profile.availability.label}
+              {profile.role}
             </span>
           </div>
 
           <h1 class="font-semibold tracking-[-0.035em] leading-[0.98] text-[clamp(2.9rem,7.2vw,5.4rem)] mb-6">
             {profile.headlineLines.solid.map((line, i) => (
-              <span class="hero-line-in block text-ink-primary" style={`--hero-delay: ${90 + i * 55}ms;`}>{line}</span>
+              <span class="hero-line-in block text-ink-primary" style={`--hero-delay: ${90 + i * 50}ms;`}>{line}</span>
             ))}
             {profile.headlineLines.outlined.map((line, i) => (
-              <span class="hero-line-in block text-stroke-crimson" style={`--hero-delay: ${200 + i * 55}ms;`}>
+              <span class="hero-line-in block text-stroke-crimson" style={`--hero-delay: ${190 + i * 50}ms;`}>
                 {line}{i === profile.headlineLines.outlined.length - 1 && <span class="hero-cursor" aria-hidden="true"></span>}
               </span>
             ))}
           </h1>
 
-          <p class="hero-line-in font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-crimson-300 mb-5 flex flex-wrap gap-x-2.5 gap-y-1" style="--hero-delay: 280ms;">
-            <span>{profile.name}</span>
-            <span class="text-ink-muted">—</span>
-            <span>Systems</span>
-            <span class="text-ink-muted">·</span>
-            <span>Defensive Security</span>
-            <span class="text-ink-muted">·</span>
-            <span>AI/ML</span>
-          </p>
-
-          <p class="hero-line-in text-ink-secondary text-base sm:text-lg leading-relaxed max-w-xl mb-8" style="--hero-delay: 340ms;">
+          <p class="hero-line-in text-ink-secondary text-base sm:text-lg leading-relaxed max-w-xl mb-8" style="--hero-delay: 280ms;">
             {profile.intro}
           </p>
 
-          <div class="hero-line-in flex flex-col sm:flex-row flex-wrap gap-3 mb-8" style="--hero-delay: 400ms;">
-            <a href={withBase('/projects')} class="btn-primary-sharp">
-              <span>Explore Case Studies</span>
+          <div class="hero-line-in flex flex-col sm:flex-row flex-wrap gap-3 mb-8" style="--hero-delay: 340ms;">
+            <a href={withBase('/research')} class="btn-primary-sharp">
+              <span>Security Research</span>
               <Icon name="arrow-up-right" class="w-4 h-4" />
             </a>
-            <a href={withBase('/timeline')} class="btn-ghost-sharp">
-              <span>Engineering Timeline</span>
+            <a href={withBase('/contributions')} class="btn-ghost-sharp">
+              <span>Verified Contributions</span>
               <Icon name="arrow-right" class="w-4 h-4" />
             </a>
           </div>
 
-          <div class="hero-line-in flex flex-wrap items-center gap-3" style="--hero-delay: 440ms;">
+          <div class="hero-line-in flex flex-wrap items-center gap-3" style="--hero-delay: 400ms;">
             {socialLinks.filter((s) => s.primary).map((social) => (
               <a
                 href={social.url}
@@ -149,49 +124,26 @@ const snapshotStats = [
               </a>
             ))}
           </div>
-
-          <!-- Highlighted org logos -->
-          <div class="hero-line-in mt-6 flex flex-wrap items-center gap-3" style="--hero-delay: 480ms;">
-            <span class="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ink-muted">
-              Verified Activity
-            </span>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="google/ax PR #403 (Merged) & #405 (Review)">
-              <OrgLogo owner="google" alt="Google" size="sm" />
-              <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">Google</span>
-            </a>
-            <a href={securityDisclosureHighlight.url} target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="ColoredCow/portal #3887 (Security Report)">
-              <OrgLogo owner="ColoredCow" alt="ColoredCow" size="sm" />
-              <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">ColoredCow</span>
-            </a>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="FOSSASIA Org Member">
-              <OrgLogo owner="fossasia" alt="FOSSASIA" size="sm" />
-              <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">FOSSASIA</span>
-            </a>
-            <a href={withBase('/contributions#external')} class="group inline-flex items-center gap-2 px-2 py-1 border border-white/10 bg-obsidian-100/80 hover:border-crimson-400/60 transition-colors" title="Nous Research hermes-agent #117357">
-              <OrgLogo owner="NousResearch" alt="Nous Research" size="sm" />
-              <span class="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-secondary group-hover:text-ink-primary">Nous</span>
-            </a>
-          </div>
         </div>
 
-        <!-- Right column: Portrait + 3 pillars -->
-        <div class="lg:col-span-5 lg:pl-12 hero-line-in" style="--hero-delay: 240ms;">
+        <!-- Right summary card: Clear Primary vs Secondary focus -->
+        <div class="lg:col-span-5 lg:pl-12 hero-line-in" style="--hero-delay: 220ms;">
           <div class="tactical-card p-6 sm:p-8">
-            <div class="flex items-center gap-4 pb-6 mb-6 border-b border-crimson-600/25">
+            <div class="flex items-center gap-4 pb-5 mb-5 border-b border-crimson-600/25">
               {profile.avatarPath && (
                 <img
                   src={withBase(profile.avatarPath)}
                   alt={`Portrait representing ${profile.name}`}
-                  width="88"
-                  height="88"
+                  width="80"
+                  height="80"
                   fetchpriority="high"
                   loading="eager"
-                  class="w-[84px] h-[84px] sm:w-[88px] sm:h-[88px] shrink-0 object-cover object-top border border-crimson-400/75 bg-obsidian-200"
+                  class="w-[76px] h-[76px] sm:w-[80px] sm:h-[80px] shrink-0 object-cover object-top border border-crimson-400/75 bg-obsidian-200"
                 />
               )}
               <div>
-                <p class="font-bold text-ink-primary tracking-[0.02em]">{profile.name}</p>
-                <p class="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-crimson-300 mt-0.5">
+                <p class="font-bold text-ink-primary">{profile.name}</p>
+                <p class="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-crimson-300 mt-0.5">
                   {profile.role}
                 </p>
                 <p class="inline-flex items-center gap-1.5 text-xs text-ink-muted mt-1">
@@ -202,20 +154,31 @@ const snapshotStats = [
             </div>
 
             <div class="space-y-5">
-              {profile.pillars.map((pillar, idx) => (
-                <div class={idx < profile.pillars.length - 1 ? 'pb-5 border-b border-white/8' : ''}>
-                  <p class="flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
-                    <span class="w-1.5 h-1.5 bg-crimson-400 inline-block" aria-hidden="true"></span>
-                    <span>{pillar.kicker}</span>
-                  </p>
-                  <p class="text-lg font-bold leading-snug mb-1 text-ink-primary">
-                    {pillar.title}
-                  </p>
-                  <p class="text-sm text-ink-secondary leading-relaxed">
-                    {pillar.detail}
-                  </p>
+              <div>
+                <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-2.5">
+                  Primary Focus
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  {profile.primaryFocus.map((item) => (
+                    <span class="font-mono text-[0.66rem] px-2.5 py-1 border border-crimson-400/60 bg-crimson-900/35 text-ink-primary">
+                      {item}
+                    </span>
+                  ))}
                 </div>
-              ))}
+              </div>
+
+              <div class="pt-4 border-t border-white/8">
+                <p class="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-ink-muted mb-2.5">
+                  Secondary Engineering Interests
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  {profile.secondaryInterests.map((item) => (
+                    <span class="font-mono text-[0.62rem] px-2 py-0.5 border border-white/10 bg-obsidian-200/70 text-ink-secondary">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -223,164 +186,86 @@ const snapshotStats = [
     </div>
   </section>
 
-  <!-- ==================== TICKER STRIP ==================== -->
-  <div aria-hidden="true" class="border-y border-crimson-600/35 bg-obsidian-100/95 overflow-hidden py-3 select-none">
-    <div class="marquee-track flex items-center gap-8 w-max font-mono text-[0.68rem] uppercase tracking-[0.2em] text-ink-secondary px-4 md:px-0">
-      {[...tickerItems, ...tickerItems].map((item) => (
-        <span class="inline-flex items-center gap-3 shrink-0">
-          <span class="w-1.5 h-1.5 bg-crimson-400"></span>
-          <span class={item.includes('COLOREDCOW') || item.includes('GOOGLE/AX') ? 'text-ink-primary' : ''}>{item}</span>
-        </span>
-      ))}
-    </div>
-  </div>
-
-  <!-- ==================== DISCLOSURE SPOTLIGHT + SNAPSHOT ==================== -->
-  <section aria-label="Security Disclosure and Snapshot" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16 space-y-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
-      <div class="lg:col-span-5 tactical-card p-7 flex flex-col justify-center">
-        <span class="inline-flex w-fit items-center px-3 py-1 rounded-full border border-crimson-400/55 bg-crimson-900/30 font-mono text-[0.64rem] uppercase tracking-[0.18em] text-crimson-300 mb-4">
-          {profile.currentFocus.badge}
-        </span>
-        <p class="text-base text-ink-secondary leading-relaxed mb-4">
-          {profile.currentFocus.statement}
+  <!-- ==================== 2. STRONGEST VERIFIED SECURITY RESEARCH ==================== -->
+  <section id="security-research" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-2">
+          01 // Verified Disclosure
         </p>
-        <a href={withBase('/research')} class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
-          Explore Research &amp; Disclosures →
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+          Security Research
+        </h2>
+        <div class="accent-rule mt-4" aria-hidden="true"></div>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a href={withBase('/research/methodology')} class="btn-ghost-sharp text-[0.7rem] py-2.5 px-4">
+          <span>Methodology</span>
+        </a>
+        <a href={withBase('/research')} class="btn-primary-sharp text-[0.7rem] py-2.5 px-4">
+          <span>Research Hub</span>
+          <Icon name="arrow-right" class="w-3.5 h-3.5" />
         </a>
       </div>
+    </div>
 
-      <a
-        href={securityDisclosureHighlight.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="lg:col-span-7 tactical-card tactical-card-featured p-7 group block"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <OrgLogo owner={securityDisclosureHighlight.repo} alt={securityDisclosureHighlight.org} size="sm" />
-            <span class="font-mono text-[0.64rem] uppercase tracking-[0.14em] px-2.5 py-0.5 border border-rose-400/70 bg-rose-950/50 text-rose-200">
-              Verified Security Report
-            </span>
-            <span class="font-mono text-[0.64rem] uppercase tracking-[0.12em] px-2 py-0.5 border border-emerald-500/40 bg-emerald-950/35 text-emerald-300">
-              {securityDisclosureHighlight.status}
-            </span>
-          </div>
-          <span class="font-mono text-xs text-crimson-300 group-hover:text-ink-primary transition-colors">
-            {securityDisclosureHighlight.repo} {securityDisclosureHighlight.ref} ↗
+    <a
+      href={securityDisclosureHighlight.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="tactical-card tactical-card-featured p-7 sm:p-9 block group reveal"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <OrgLogo owner={securityDisclosureHighlight.repo} alt={securityDisclosureHighlight.org} size="sm" />
+          <span class="font-mono text-[0.64rem] uppercase tracking-[0.14em] px-2.5 py-0.5 border border-rose-400/70 bg-rose-950/50 text-rose-200">
+            Responsible Disclosure
+          </span>
+          <span class="font-mono text-[0.64rem] uppercase tracking-[0.12em] px-2 py-0.5 border border-emerald-500/40 bg-emerald-950/35 text-emerald-300">
+            {securityDisclosureHighlight.status}
           </span>
         </div>
-        <h2 class="text-xl sm:text-2xl font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-2.5">
-          {securityDisclosureHighlight.title}
-        </h2>
-        <p class="text-sm text-ink-secondary leading-relaxed mb-4">
-          {securityDisclosureHighlight.summary}
-        </p>
-        <div class="flex flex-wrap items-center gap-2">
-          {securityDisclosureHighlight.tech.map((t) => (
-            <span class="tactical-tag">{t}</span>
-          ))}
-          <span class="ml-auto font-mono text-[0.66rem] text-ink-muted">{securityDisclosureHighlight.date}</span>
-        </div>
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
-      {snapshotStats.map((stat) => (
-        <div class="tactical-card p-6">
-          <div class="flex items-baseline gap-2.5 mb-1.5">
-            <span class="text-3xl font-bold text-ink-primary tabular-nums">{stat.value}</span>
-            <span class="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-crimson-300">
-              {stat.label}
-            </span>
-          </div>
-          <p class="text-xs text-ink-muted leading-relaxed">{stat.detail}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- ==================== FEATURED PROJECTS PREVIEW -> /projects ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
-      <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-          01 // Selected Builds
-        </p>
-        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-          Featured Projects
-        </h2>
-        <div class="accent-rule mt-4" aria-hidden="true"></div>
+        <span class="font-mono text-xs text-crimson-300 group-hover:text-ink-primary">
+          {securityDisclosureHighlight.repo} {securityDisclosureHighlight.ref} ↗
+        </span>
       </div>
-      <a href={withBase('/projects')} class="btn-primary-sharp shrink-0">
-        <span>All {projects.length} Projects</span>
-        <Icon name="arrow-right" class="w-4 h-4" />
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
-      {featuredProjects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
-    </div>
-  </section>
-
-  <!-- ==================== ENGINEERING TIMELINE PREVIEW -> /timeline ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
-      <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-          02 // Chronology
-        </p>
-        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-          Recent Milestones
-        </h2>
-        <div class="accent-rule mt-4" aria-hidden="true"></div>
+      <h3 class="text-xl sm:text-2xl font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-3">
+        {securityDisclosureHighlight.title}
+      </h3>
+      <p class="text-sm sm:text-base text-ink-secondary leading-relaxed mb-5 max-w-4xl">
+        {securityDisclosureHighlight.summary}
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        {securityDisclosureHighlight.tech.map((t) => (
+          <span class="tactical-tag">{t}</span>
+        ))}
+        <span class="ml-auto font-mono text-[0.66rem] text-ink-muted">{securityDisclosureHighlight.date}</span>
       </div>
-      <a href={withBase('/timeline')} class="btn-ghost-sharp shrink-0">
-        <span>Full Timeline ({timelineMilestones.length})</span>
-        <Icon name="arrow-right" class="w-4 h-4" />
-      </a>
-    </div>
-
-    <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
-      {recentTimeline.map((item) => (
-        <li class="tactical-card p-5 flex flex-col">
-          <p class="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-crimson-300 mb-1.5">
-            {item.displayDate}
-          </p>
-          <h3 class="text-base font-bold text-ink-primary leading-snug mb-2">
-            {item.title}
-          </h3>
-          <p class="text-xs text-ink-secondary leading-relaxed flex-1">
-            {item.shortDescription}
-          </p>
-          <span class="tactical-tag w-fit mt-4">{item.category}</span>
-        </li>
-      ))}
-    </ol>
+    </a>
   </section>
 
-  <!-- ==================== OPEN-SOURCE IMPACT PREVIEW -> /contributions ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 reveal">
+  <!-- ==================== 3. SELECTED EXTERNAL CONTRIBUTIONS ==================== -->
+  <section id="contributions" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-          03 // GitHub Dashboard &amp; Proof
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-2">
+          02 // External Impact
         </p>
-        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-          Open-Source Impact
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+          Selected Contributions
         </h2>
-        <div class="accent-rule mt-4" aria-hidden="true"></div>
+        <p class="text-sm text-ink-muted mt-2 font-mono">
+          {canonicalMetrics.externalMergedPRs} external merged PRs across {canonicalMetrics.externalReposContributed} repositories (snapshot {canonicalMetrics.contribSnapshotDate})
+        </p>
       </div>
       <a href={withBase('/contributions')} class="btn-ghost-sharp shrink-0">
-        <span>Dashboard &amp; All 15+ Orgs</span>
+        <span>All Contributions</span>
         <Icon name="arrow-right" class="w-4 h-4" />
       </a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal">
-      {topContributions.map((item) => (
+      {selectedExternal.map((item) => (
         <a
           href={item.url}
           target="_blank"
@@ -390,137 +275,164 @@ const snapshotStats = [
           <div class="flex items-center gap-3 mb-3">
             <OrgLogo owner={item.repo} alt={`${item.org} logo`} size="md" />
             <div class="min-w-0 flex-1">
-              <p class="font-mono text-sm font-bold text-ink-primary group-hover:text-crimson-300 transition-colors truncate">
+              <p class="font-mono text-sm font-bold text-ink-primary group-hover:text-crimson-300 truncate">
                 {item.repo}
               </p>
-              <p class="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-crimson-300">
-                {item.kind} · {item.ref}
+              <p class="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-emerald-300">
+                {item.status} · {item.ref}
               </p>
             </div>
           </div>
-          <p class="text-sm font-semibold text-ink-primary/95 mb-2 leading-snug">{item.title}</p>
+          <h3 class="text-sm font-semibold text-ink-primary mb-2 leading-snug">{item.title}</h3>
           <p class="text-xs text-ink-secondary leading-relaxed flex-1">{item.summary}</p>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- ==================== CREDENTIALS & STACK PREVIEW -> /about ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
-    <div class="tactical-card p-7 sm:p-10 reveal">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-6">
-          <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson-300 mb-2">
-            04 // Credentials &amp; Toolkit
-          </p>
-          <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-[0.08em] text-ink-primary mb-4">
-            Certified &amp; Hands-On
-          </h2>
-          <div class="space-y-3 mb-6">
-            {profile.about.credentials.map((cred) => (
-              <div class="flex items-center gap-3 p-3 border border-white/8 bg-obsidian-200/70">
-                <CertLogo issuerKey={cred.issuerKey} alt={`${cred.issuer} logo`} />
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-ink-primary truncate">{cred.title}</p>
-                  <p class="font-mono text-[0.64rem] text-ink-muted truncate">
-                    {cred.issuer} · {cred.issued}
-                  </p>
-                </div>
-              </div>
-            ))}
+  <!-- ==================== 4. CYBERSECURITY-FOCUSED PROJECTS ==================== -->
+  <section id="security-projects" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-2">
+          03 // Security Tooling
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+          Security Projects
+        </h2>
+        <div class="accent-rule mt-4" aria-hidden="true"></div>
+      </div>
+      <a href={withBase('/projects?category=Cybersecurity')} class="btn-primary-sharp shrink-0">
+        <span>All Projects ({canonicalMetrics.indexedProjectsTotal})</span>
+        <Icon name="arrow-right" class="w-4 h-4" />
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+      {securityProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+
+  <!-- ==================== 5. TECHNICAL RESEARCH & ARTICLES ==================== -->
+  <section id="writing-preview" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch reveal">
+      <div class="flex flex-col">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+              04 // Root-Cause Notes
+            </p>
+            <h2 class="text-2xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+              Security Write-Ups
+            </h2>
           </div>
-          <a href={withBase('/about')} class="btn-primary-sharp">
-            <span>Full About, Certs &amp; Stack</span>
-            <Icon name="arrow-right" class="w-4 h-4" />
+          <a href={withBase('/research')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary">
+            All Research →
           </a>
         </div>
+        <div class="grid grid-cols-1 gap-4 flex-1">
+          {topResearch.map((entry) => (
+            <a href={withBase(`/writing/${entry.id}`)} class="tactical-card p-6 flex flex-col h-full group">
+              <div class="flex items-center justify-between gap-2 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-crimson-300 mb-2">
+                <span>{entry.data.category}</span>
+                <span class="text-ink-muted">{entry.data.readTime}</span>
+              </div>
+              <h3 class="text-lg font-bold text-ink-primary group-hover:text-crimson-300 mb-2">
+                {entry.data.title}
+              </h3>
+              <p class="text-sm text-ink-secondary leading-relaxed flex-1">{entry.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
 
-        <div class="lg:col-span-6">
-          <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-crimson-300 mb-4">
-            Core Technologies (With Repo Evidence)
-          </p>
-          <div class="flex flex-wrap gap-2.5 mb-6">
-            {coreTechPreview.map((item) => (
-              <span class="tactical-tag gap-2 py-2 px-3 text-xs">
-                <TechLogo name={item} />
-                <span>{item}</span>
-              </span>
-            ))}
-          </div>
-          <div class="p-4 border border-white/8 bg-obsidian-200/60">
-            <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-crimson-300 mb-1">
-              Full Breakdown
+      <div class="flex flex-col">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+              05 // Publications
             </p>
-            <p class="text-xs text-ink-secondary leading-relaxed">
-              See all 7 categories (languages, Linux/USB internals, AppSec, AI/vision, web/APIs, CI/QA, and databases) with direct repository evidence and verified certificate links on <a href={withBase('/about')} class="text-crimson-300 underline underline-offset-2 hover:text-ink-primary">/about</a>.
-            </p>
+            <h2 class="text-2xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+              Technical Articles
+            </h2>
           </div>
+          <a href={withBase('/articles')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary">
+            All ({articles.length}) →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 gap-4 flex-1">
+          {topArticles.map((article) => (
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tactical-card p-6 flex flex-col h-full group"
+            >
+              <div class="flex items-center justify-between gap-2 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-crimson-300 mb-2">
+                <span>Medium</span>
+                <span class="text-ink-muted">{article.publishedDate}</span>
+              </div>
+              <h3 class="text-lg font-bold text-ink-primary group-hover:text-crimson-300 mb-2">
+                {article.title}
+              </h3>
+              <p class="text-sm text-ink-secondary leading-relaxed flex-1">{article.excerpt}</p>
+            </a>
+          ))}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== ARTICLES & RESEARCH PREVIEW ==================== -->
-  <section class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch reveal">
-      <div class="flex flex-col">
-        <div class="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-crimson-300 mb-1">
-              05 // Publications
-            </p>
-            <h2 class="text-2xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-              Latest Articles
-            </h2>
-          </div>
-          <a href={withBase('/articles')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
-            All ({articles.length}) →
-          </a>
+  <!-- ==================== 6. OTHER ENGINEERING PROJECTS ==================== -->
+  <section id="other-projects" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ink-muted mb-2">
+          06 // Secondary Engineering
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-[0.06em] text-ink-primary">
+          Systems &amp; Research Builds
+        </h2>
+      </div>
+      <a href={withBase('/timeline')} class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary">
+        View Engineering Timeline →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+      {otherProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+
+  <!-- ==================== 7. SUPPORTING INTERESTS & TECHNOLOGIES ==================== -->
+  <section id="stack-preview" class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14">
+    <div class="tactical-card p-7 sm:p-9 reveal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+        <div>
+          <p class="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-ink-muted mb-1">
+            07 // Supporting Stack &amp; Credentials
+          </p>
+          <h2 class="text-2xl font-bold text-ink-primary">
+            Tools Backed by Repository Code
+          </h2>
         </div>
-        <div class="grid grid-cols-1 gap-4 flex-1">
-          {latestArticles.map((article) => (
-            <ArticleCard article={article} />
-          ))}
-        </div>
+        <a href={withBase('/about')} class="btn-ghost-sharp shrink-0">
+          <span>Full About &amp; Certs</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
       </div>
 
-      <div class="flex flex-col">
-        <div class="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-crimson-300 mb-1">
-              06 // Engineering Research
-            </p>
-            <h2 class="text-2xl font-bold uppercase tracking-[0.08em] text-ink-primary">
-              Research &amp; Write-Ups
-            </h2>
-          </div>
-          <a href={withBase('/research')} class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 hover:text-ink-primary transition-colors">
-            Research Hub →
-          </a>
-        </div>
-        <div class="grid grid-cols-1 gap-4 flex-1">
-          {latestWriteUps.map((entry) => (
-            <a href={withBase(`/writing/${entry.id}`)} class="tactical-card p-6 sm:p-7 flex flex-col h-full group">
-              <div class="flex items-center justify-between gap-2 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-crimson-300 mb-2.5">
-                <span>{entry.data.category}</span>
-                <span class="text-ink-muted">{entry.data.readTime}</span>
-              </div>
-              <h3 class="text-lg font-bold text-ink-primary group-hover:text-crimson-300 transition-colors mb-2.5">
-                {entry.data.title}
-              </h3>
-              <p class="text-sm text-ink-secondary leading-relaxed mb-5 flex-1">{entry.data.summary}</p>
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                {entry.data.tags.slice(0, 3).map((tag) => (
-                  <span class="tactical-tag">{tag}</span>
-                ))}
-              </div>
-              <span class="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-crimson-300 pt-3 border-t border-white/8 mt-auto">
-                <span>Read Note</span>
-                <Icon name="arrow-right" class="w-3.5 h-3.5" />
-              </span>
-            </a>
-          ))}
-        </div>
+      <div class="flex flex-wrap gap-2">
+        {coreSecurityTech.map((item) => (
+          <span class="tactical-tag gap-2 py-1.5 px-3 text-xs">
+            <TechLogo name={item} />
+            <span>{item}</span>
+          </span>
+        ))}
       </div>
     </div>
   </section>

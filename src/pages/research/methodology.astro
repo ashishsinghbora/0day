@@ -1,0 +1,152 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+
+const stages = [
+  {
+    step: '01',
+    title: 'Discovery & Scoping',
+    summary:
+      'Findings begin with static source review, dependency auditing, configuration checks, and manual inspection of owned repositories or explicitly authorized public surfaces.',
+    practices: [
+      'Stay strictly within scope and authorization.',
+      'Inspect trust boundaries: auth, input parsers, subprocess calls, URL fetchers, XML/file handlers, and exposed debug endpoints.',
+      'Track third-party dependency advisories (Dependabot, npm audit, CodeQL) alongside custom logic bugs.',
+    ],
+  },
+  {
+    step: '02',
+    title: 'Minimal Reproduction',
+    summary:
+      'Before treating any anomaly as a bug or vulnerability, isolate the smallest reproducible case without accessing private user data or disrupting live availability.',
+    practices: [
+      'Reproduce locally via unit tests or fault-injection harnesses wherever source code is available.',
+      'Record exact versions, configuration flags, affected endpoints/functions, and preconditions.',
+      'Never run destructive payloads, bulk scraping, or denial-of-service probes.',
+    ],
+  },
+  {
+    step: '03',
+    title: 'Eliminating False Positives',
+    summary:
+      'Not every warning or scanner hit is exploitable. Separate real reachable flaws from theoretical noise or dead code.',
+    practices: [
+      'Verify reachability from untrusted input (e.g., public UAT vs. localhost-only dev middleware).',
+      'Check upstream defenses, framework sanitizers, reverse-proxy rules, and build-time exclusions.',
+      'If a path cannot be verified directly, mark it explicitly as a hypothesis rather than a confirmed finding.',
+    ],
+  },
+  {
+    step: '04',
+    title: 'Impact Assessment',
+    summary:
+      'Assess concrete impact honestly—authentication required, affected data/functionality, and realistic blast radius—without inflating severity.',
+    practices: [
+      'Classify confidentiality, integrity, and availability impact strictly from observed evidence.',
+      'Note environment distinctions (e.g., exposed UAT info disclosure vs. production remote code execution).',
+      'Pair every finding with specific remediation guidance.',
+    ],
+  },
+  {
+    step: '05',
+    title: 'Validation & Regression Testing',
+    summary:
+      'For fixes inside my own repositories or upstream PRs, validate the root-cause fix and add automated regression tests so the defect stays closed.',
+    practices: [
+      'Write focused negative tests (e.g., IPv4-mapped IPv6 SSRF tests, FAT32 write/flush fault-injection tests, arg-vector validation tests).',
+      'Verify CI checks, lint, type checks, and builds pass without masking pre-existing failures.',
+    ],
+  },
+  {
+    step: '06',
+    title: 'Responsible Disclosure & Publishing',
+    summary:
+      'Report issues directly through the project’s security contact or issue tracker when appropriate, allow time for remediation, and publish only safe defensive notes.',
+    practices: [
+      'Redact tokens, session values, internal user records, and weaponizable exploit payloads.',
+      'Wait until the issue is fixed or closed before writing public summaries.',
+      'Clearly label public-advisory study notes separately from personal discoveries.',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  backdrop="research"
+  title="Security Research Methodology — Ashish Singh Bora"
+  description="How vulnerabilities are discovered, reproduced, verified, assessed for impact, validated with tests, and responsibly disclosed."
+>
+  <article class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20 space-y-14">
+    <div>
+      <a
+        href={withBase('/research')}
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+      >
+        <Icon name="arrow-left" class="w-3.5 h-3.5" />
+        <span>Back to Research Hub</span>
+      </a>
+
+      <SectionHeading
+        kicker="Process // Authorized Research Only"
+        title="Security Methodology"
+        subtitle="A disciplined workflow for finding real defects, eliminating false positives, validating fixes, and disclosing findings responsibly."
+      />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 border border-emerald-500/40 bg-emerald-950/20">
+          <p class="font-mono uppercase tracking-[0.14em] text-emerald-300 mb-1">Confirmed Findings</p>
+          <p class="text-ink-secondary leading-relaxed">
+            Reproduced directly with observable impact and linked to a verified PR, issue, test suite, or closed disclosure (e.g., <code class="text-ink-primary">ColoredCow/portal#3887</code>).
+          </p>
+        </div>
+        <div class="p-4 border border-amber-500/40 bg-amber-950/20">
+          <p class="font-mono uppercase tracking-[0.14em] text-amber-300 mb-1">Hypotheses &amp; Study Notes</p>
+          <p class="text-ink-secondary leading-relaxed">
+            Potential weaknesses pending confirmation, or defensive analyses synthesized from published advisories. Never presented as confirmed zero-days.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <ol class="space-y-6">
+      {stages.map((stage) => (
+        <li class="tactical-card p-6 sm:p-8">
+          <div class="flex items-baseline gap-4 mb-3">
+            <span class="font-mono text-lg font-bold text-crimson-300">{stage.step}</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink-primary">{stage.title}</h2>
+          </div>
+          <p class="text-sm sm:text-base text-ink-secondary leading-relaxed mb-4">
+            {stage.summary}
+          </p>
+          <ul class="list-disc pl-5 space-y-2 text-sm text-ink-secondary">
+            {stage.practices.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+
+    <div class="tactical-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-crimson-300 mb-1">
+          See It Applied
+        </p>
+        <p class="text-sm text-ink-secondary">
+          Review the verified disclosure record, root-cause patches, and engineering write-ups.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href={withBase('/research')} class="btn-primary-sharp text-[0.7rem] py-2.5 px-4">
+          <span>Research Hub</span>
+          <Icon name="arrow-right" class="w-3.5 h-3.5" />
+        </a>
+        <a href={withBase('/contributions')} class="btn-ghost-sharp text-[0.7rem] py-2.5 px-4">
+          <span>Verified Contributions</span>
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

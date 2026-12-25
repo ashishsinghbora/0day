@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
 import TechLogo from '@/components/TechLogo.astro';
 import Icon from '@/components/Icon.astro';
 import { withBase } from '@/utils/url';
@@ -127,23 +128,47 @@ const others = caseStudies.filter((c) => c.slug !== study.slug).slice(0, 3);
       </section>
     </div>
 
-    <!-- 3. Architecture -->
+    <!-- 3. Architecture Diagram -->
     <section class="tactical-card p-7 sm:p-8">
       <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-2">
-        03 // Architecture
+        03 // Architecture Diagram
       </p>
       <h2 class="text-2xl font-bold text-ink-primary mb-3">System Flow</h2>
       <p class="text-sm text-ink-secondary leading-relaxed mb-6">{study.architectureSummary}</p>
-      <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {study.architectureFlow.map((step, i) => (
-          <li class="p-4 border border-white/10 bg-obsidian-200/80 flex items-start gap-3">
-            <span class="font-mono text-xs font-bold text-crimson-300 shrink-0">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span class="text-xs text-ink-primary leading-relaxed">{step}</span>
-          </li>
-        ))}
-      </ol>
+      <ArchitectureDiagram slug={study.slug} title={study.name} />
+    </section>
+
+    <!-- Demonstrations Placeholder (no fabricated screenshots/videos) -->
+    <section class="tactical-card p-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ink-muted mb-1">
+            Demonstrations // Reserved Slots
+          </p>
+          <h2 class="text-xl font-bold text-ink-primary">Media &amp; Benchmarks</h2>
+        </div>
+        <span class="font-mono text-[0.62rem] uppercase tracking-[0.12em] px-2.5 py-1 border border-white/15 text-ink-muted">
+          Pending Real Captures
+        </span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-4 border border-dashed border-white/15 bg-obsidian-200/40">
+          <p class="font-mono text-[0.64rem] uppercase text-crimson-300 mb-1">Screenshots</p>
+          <p class="text-ink-muted">Reserved for real UI or hardware captures.</p>
+        </div>
+        <div class="p-4 border border-dashed border-white/15 bg-obsidian-200/40">
+          <p class="font-mono text-[0.64rem] uppercase text-crimson-300 mb-1">Demo Video</p>
+          <p class="text-ink-muted">Reserved for short walkthrough clips.</p>
+        </div>
+        <div class="p-4 border border-dashed border-white/15 bg-obsidian-200/40">
+          <p class="font-mono text-[0.64rem] uppercase text-crimson-300 mb-1">Terminal Recording</p>
+          <p class="text-ink-muted">Reserved for CLI / test-suite recordings.</p>
+        </div>
+        <div class="p-4 border border-dashed border-white/15 bg-obsidian-200/40">
+          <p class="font-mono text-[0.64rem] uppercase text-crimson-300 mb-1">Benchmarks</p>
+          <p class="text-ink-muted">Reserved for verified empirical runs.</p>
+        </div>
+      </div>
     </section>
 
     <!-- 4. Technologies Used -->

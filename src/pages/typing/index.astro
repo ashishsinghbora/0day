@@ -1,0 +1,159 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import TypingProviderCard from '@/components/TypingProviderCard.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+import { typingProviders, keyboardHistory } from '@/data/typing';
+
+const pbHistory = typingProviders
+  .flatMap((p) => p.records.filter((r) => r.personalBest && r.achievedDate))
+  .sort((a, b) => (a.achievedDate || '').localeCompare(b.achievedDate || ''));
+
+const maxPb = Math.max(...pbHistory.map((r) => r.wpm), 1);
+---
+
+<BaseLayout
+  backdrop="about"
+  title="Typing Lab — I Type. Sometimes. | Ashish Singh Bora"
+  description="Personal, non-career typing statistics across supported platforms with verified personal bests, leaderboards, and keyboard specifications."
+>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 pt-32 pb-20 space-y-16">
+    <div>
+      <a
+        href={withBase('/')}
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted hover:text-crimson-300 transition-colors mb-8"
+      >
+        <Icon name="arrow-left" class="w-3.5 h-3.5" />
+        <span>Back to Portfolio</span>
+      </a>
+
+      <SectionHeading
+        kicker="Personal Side-Page // Just For Fun"
+        title="Typing Lab — I Type. Sometimes."
+        subtitle="My bio literally says 'Slower then the turtle.' This page lives separately from my security work so nobody mistakes a 10-word burst for a CVE disclosure."
+      />
+
+      <div class="p-4 border border-amber-500/35 bg-amber-950/15 text-xs text-amber-100/90 leading-relaxed">
+        <strong class="font-mono uppercase tracking-[0.12em] text-amber-300 mr-2">Measurement Note:</strong>
+        Short word-count bursts (like 10 words at 148 WPM) are kept strictly separate from timed leaderboard results (60s English at 105 WPM, Top 16.47%). Only real, observed measurements are charted.
+      </div>
+    </div>
+
+    <!-- Reusable Provider Cards -->
+    <div class="space-y-8">
+      {typingProviders.map((provider) => (
+        <TypingProviderCard provider={provider} />
+      ))}
+    </div>
+
+    <!-- Dated Personal Best History (real observations only) -->
+    <section class="tactical-card p-6 sm:p-8">
+      <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-crimson-300 mb-1">
+        Chronological Record
+      </p>
+      <h2 class="text-xl font-bold text-ink-primary mb-2">
+        Dated Personal Best Observations ({pbHistory.length})
+      </h2>
+      <p class="text-xs text-ink-muted mb-6">
+        Each bar reflects a verified PB timestamp captured from Monkeytype (mode labeled explicitly because durations are not directly equivalent).
+      </p>
+
+      <div class="space-y-3">
+        {pbHistory.map((item) => (
+          <div class="grid grid-cols-12 items-center gap-3 text-xs">
+            <span class="col-span-3 sm:col-span-2 font-mono text-ink-muted tabular-nums">
+              {item.achievedDate}
+            </span>
+            <span class="col-span-3 sm:col-span-2 font-mono text-ink-secondary truncate">
+              {item.duration}
+            </span>
+            <div class="col-span-4 sm:col-span-6 h-2 bg-obsidian-300 border border-white/5 overflow-hidden">
+              <div
+                class={`h-full ${item.testMode === 'words' ? 'bg-amber-400' : 'bg-crimson-400'}`}
+                style={`width: ${Math.round((item.wpm / maxPb) * 100)}%;`}
+              ></div>
+            </div>
+            <span class="col-span-2 text-right font-mono font-bold text-ink-primary tabular-nums">
+              {item.wpm} <span class="hidden sm:inline font-normal text-ink-muted">({item.accuracy}%)</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Honest Chart Availability Note -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="tactical-card p-6">
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-ink-muted mb-2">
+          WPM &amp; Accuracy Over Time
+        </p>
+        <p class="text-sm text-ink-secondary leading-relaxed">
+          Full session-by-session time-series charts are omitted until exported CSV history is added to <code class="font-mono text-xs text-crimson-300">src/data/typing.ts</code>. No synthetic trend lines are plotted.
+        </p>
+      </div>
+      <div class="tactical-card p-6">
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-ink-muted mb-2">
+          Provider Comparison
+        </p>
+        <p class="text-sm text-ink-secondary leading-relaxed">
+          Only <strong>Monkeytype</strong> is verified so far. Adding future providers (Keybr, TypeRacer, 10FastFingers) only requires appending an object to <code class="font-mono text-xs text-crimson-300">typingProviders</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Keyboard Specifications -->
+    <section id="keyboards">
+      <SectionHeading
+        kicker="Hardware Log"
+        title="Keyboard Specifications"
+        subtitle="Historical record of keyboards used during typing sessions. Unverified specs remain explicitly marked rather than guessed."
+      />
+
+      <div class="grid grid-cols-1 gap-6">
+        {keyboardHistory.map((kb) => (
+          <div class="tactical-card p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-xl font-bold text-ink-primary">{kb.model}</h3>
+                <p class="font-mono text-xs text-ink-muted mt-0.5">{kb.period}</p>
+              </div>
+              {kb.active && (
+                <span class="font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2.5 py-1 border border-emerald-500/45 bg-emerald-950/35 text-emerald-300">
+                  Current Daily Driver
+                </span>
+              )}
+            </div>
+
+            <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
+              <div class="p-3 border border-white/8 bg-obsidian-200/70">
+                <dt class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Layout</dt>
+                <dd class="text-ink-primary">{kb.layout}</dd>
+              </div>
+              <div class="p-3 border border-white/8 bg-obsidian-200/70">
+                <dt class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Switch Type</dt>
+                <dd class="text-ink-primary">{kb.switchType}</dd>
+              </div>
+              <div class="p-3 border border-white/8 bg-obsidian-200/70">
+                <dt class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Connection</dt>
+                <dd class="text-ink-primary">{kb.connectionType}</dd>
+              </div>
+              <div class="p-3 border border-white/8 bg-obsidian-200/70">
+                <dt class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Key Count</dt>
+                <dd class="text-ink-primary">{kb.keyCount || 'Not recorded'}</dd>
+              </div>
+              <div class="p-3 border border-white/8 bg-obsidian-200/70">
+                <dt class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted mb-1">Polling Rate</dt>
+                <dd class="text-ink-primary">{kb.pollingRate || 'Not verified'}</dd>
+              </div>
+            </dl>
+
+            {kb.notes && (
+              <p class="text-xs text-ink-muted mt-4">{kb.notes}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -47,27 +47,27 @@ import Icon from './Icon.astro';
         <div class="w-8 h-[1.5px] bg-crimson-400 mb-4" aria-hidden="true"></div>
         <ul class="space-y-2.5 text-sm font-mono uppercase tracking-[0.08em]">
           <li><a href={withBase('/')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Home</a></li>
-          <li><a href={withBase('/about')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">About &amp; Certs</a></li>
           <li><a href={withBase('/projects')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Projects</a></li>
-          <li><a href={withBase('/timeline')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Timeline</a></li>
           <li><a href={withBase('/research')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Research</a></li>
-          <li><a href={withBase('/contributions')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Impact</a></li>
-          <li><a href={withBase('/articles')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Articles</a></li>
-          <li><a href={withBase('/writing')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Write-Ups</a></li>
+          <li><a href={withBase('/research/methodology')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Methodology</a></li>
+          <li><a href={withBase('/contributions')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Contributions</a></li>
+          <li><a href={withBase('/timeline')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Timeline</a></li>
+          <li><a href={withBase('/about')} class="inline-block text-ink-secondary hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">About</a></li>
         </ul>
       </div>
 
       <!-- Focus -->
       <div class="lg:col-span-2">
         <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-ink-primary mb-2">
-          Domains
+          More
         </h3>
         <div class="w-8 h-[1.5px] bg-crimson-400 mb-4" aria-hidden="true"></div>
         <ul class="space-y-2.5 text-sm text-ink-secondary">
-          <li><a href={withBase('/projects?category=Systems+%26+Linux')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Linux &amp; Systems</a></li>
           <li><a href={withBase('/projects?category=Cybersecurity')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Cybersecurity</a></li>
-          <li><a href={withBase('/projects?category=AI+%26+ML')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">AI &amp; ML</a></li>
-          <li><a href={withBase('/projects?category=Hardware+%26+EDA')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Hardware &amp; EDA</a></li>
+          <li><a href={withBase('/projects?category=Systems+%26+Linux')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Linux &amp; Systems</a></li>
+          <li><a href={withBase('/articles')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Articles</a></li>
+          <li><a href={withBase('/writing')} class="inline-block hover:text-crimson-300 hover:translate-x-[3px] transition-all duration-200">Write-Ups</a></li>
+          <li class="pt-1 border-t border-white/8"><a href={withBase('/typing')} class="inline-block font-mono text-xs text-ink-muted hover:text-amber-300 hover:translate-x-[3px] transition-all duration-200">Typing Lab (Personal)</a></li>
         </ul>
       </div>
 

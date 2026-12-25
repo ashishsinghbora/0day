@@ -1,0 +1,219 @@
+---
+interface NodeSpec {
+  label: string;
+  sub: string;
+  accent?: boolean;
+}
+
+interface Props {
+  slug: 'flashcore' | 'arl' | 'linkvault' | 'void' | 'samanvaya' | 'ets';
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+
+const diagrams: Record<Props['slug'], { summary: string; nodes: NodeSpec[] }> = {
+  flashcore: {
+    summary:
+      'Downward Android architecture isolating Compose UI from USB OTG hardware through the BlockDevice interface.',
+    nodes: [
+      { label: 'Android UI', sub: 'Compose · ui/' },
+      { label: 'Service', sub: 'Foreground · service/' },
+      { label: 'Flash Engine', sub: 'FSM · flasher/', accent: true },
+      { label: 'FS / Partition', sub: 'FAT32 · MBR/GPT · ISO' },
+      { label: 'BlockDevice', sub: 'Interface / Test Double', accent: true },
+      { label: 'USB OTG', sub: 'SCSI BOT · usb/, scsi/' },
+    ],
+  },
+  arl: {
+    summary:
+      'Educational RL simulation pipeline separating environment dynamics from algorithm training and artifact tracking.',
+    nodes: [
+      { label: 'Config', sub: 'YAML · PPO / SAC' },
+      { label: 'Simulation Env', sub: '3-DOF / 6-DOF RK4', accent: true },
+      { label: 'Obs & Sensors', sub: 'LiDAR Noise / Dropout' },
+      { label: 'RL Agent', sub: 'Stable-Baselines3' },
+      { label: 'Action & Reward', sub: 'Thrust / Accel Step' },
+      { label: 'Eval & Artifacts', sub: 'Manifests · Streamlit', accent: true },
+    ],
+  },
+  linkvault: {
+    summary:
+      'Strict build-time security boundary separating local-only editing middleware from the deployed static deck.',
+    nodes: [
+      { label: 'Local Studio', sub: 'studio.html (127.0.0.1)', accent: true },
+      { label: 'Validation', sub: 'Zod schema.ts' },
+      { label: 'Profile JSON', sub: 'src/data/profile.json' },
+      { label: 'Build Pipeline', sub: 'vite build (index only)', accent: true },
+      { label: 'Static Deploy', sub: 'GitHub Pages · Zero Trackers' },
+    ],
+  },
+  void: {
+    summary:
+      'Single security boundary routing both local TUI and Telegram commands through arg-vector execution.',
+    nodes: [
+      { label: 'Control Planes', sub: 'TUI · 6-Hub Telegram' },
+      { label: 'Security Guard', sub: 'Auth · Rate · Sanitizer', accent: true },
+      { label: 'Agent Router', sub: 'core/agent_engine.py' },
+      { label: 'Cmd Executor', sub: 'shell=False arg vector', accent: true },
+      { label: 'Tools & Modules', sub: 'Termux:API · Vault' },
+      { label: 'SQLite WAL', sub: 'storage/ · ~/.void/' },
+    ],
+  },
+  samanvaya: {
+    summary:
+      'Windowed planetary registration pipeline combining XXE-safe ingestion, phase congruency, and robust estimation.',
+    nodes: [
+      { label: 'Raster & PDS4', sub: 'defusedxml · GeoTIFF', accent: true },
+      { label: 'Window Tiling', sub: 'PlanetaryTileProcessor' },
+      { label: 'Preprocess', sub: 'Minnaert · Log-Gabor' },
+      { label: 'Matcher', sub: 'LoFTR / RIFT / SIFT', accent: true },
+      { label: 'Robust Refine', sub: 'MAGSAC++ · 2D Taylor' },
+      { label: 'Exports', sub: 'ISIS3 .net · PDF' },
+    ],
+  },
+  ets: {
+    summary:
+      'Rootless Linux tiered storage pipeline pairing fast local writes with client-side encrypted cloud offloading.',
+    nodes: [
+      { label: 'Local Cache', sub: 'NVMe / SSD Fast Write' },
+      { label: 'MergerFS', sub: '~/mnt/cloud-tiered', accent: true },
+      { label: 'Eviction Engine', sub: 'Age · Panic LRU' },
+      { label: 'Rclone Crypt', sub: 'AES-256 Client-Side', accent: true },
+      { label: 'Cloud Tier', sub: 'Drive / S3 / B2 Union' },
+      { label: 'Watchdog & UI', sub: 'ets-monitor · Alerts' },
+    ],
+  },
+};
+
+const spec = diagrams[slug];
+const count = spec.nodes.length;
+const boxW = 148;
+const boxH = 72;
+const gap = 30;
+const padX = 16;
+const padY = 20;
+const viewW = padX * 2 + count * boxW + (count - 1) * gap;
+const viewH = boxH + padY * 2;
+---
+
+<div class="space-y-4">
+  <!-- Desktop / Tablet Horizontal SVG -->
+  <div class="hidden md:block overflow-x-auto pb-2">
+    <svg
+      viewBox={`0 0 ${viewW} ${viewH}`}
+      class="w-full h-auto min-w-[720px]"
+      role="img"
+      aria-labelledby={`arch-title-${slug} arch-desc-${slug}`}
+    >
+      <title id={`arch-title-${slug}`}>{title} Architecture Diagram</title>
+      <desc id={`arch-desc-${slug}`}>{spec.summary}</desc>
+
+      <defs>
+        <marker
+          id={`arrow-${slug}`}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d12e50" />
+        </marker>
+      </defs>
+
+      {spec.nodes.map((node, i) => {
+        const x = padX + i * (boxW + gap);
+        const y = padY;
+        const nextX = x + boxW + gap;
+        return (
+          <g>
+            <rect
+              x={x}
+              y={y}
+              width={boxW}
+              height={boxH}
+              fill={node.accent ? '#1c060b' : '#0f0f13'}
+              stroke={node.accent ? '#c21838' : '#3a2228'}
+              stroke-width={node.accent ? '1.6' : '1.2'}
+            />
+            <rect
+              x={x}
+              y={y}
+              width={boxW}
+              height="3"
+              fill={node.accent ? '#d12e50' : '#520012'}
+            />
+            <text
+              x={x + boxW / 2}
+              y={y + 30}
+              text-anchor="middle"
+              fill="#ececec"
+              font-family="Space Grotesk, sans-serif"
+              font-size="13"
+              font-weight="700"
+            >
+              {node.label}
+            </text>
+            <text
+              x={x + boxW / 2}
+              y={y + 50}
+              text-anchor="middle"
+              fill="#9a9aa2"
+              font-family="JetBrains Mono, monospace"
+              font-size="9.5"
+            >
+              {node.sub}
+            </text>
+            {i < count - 1 && (
+              <line
+                x1={x + boxW + 2}
+                y1={y + boxH / 2}
+                x2={nextX - 6}
+                y2={y + boxH / 2}
+                stroke="#d12e50"
+                stroke-width="1.5"
+                marker-end={`url(#arrow-${slug})`}
+              />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <!-- Mobile Vertical Accessible Flow -->
+  <ol class="md:hidden space-y-2" aria-label={`${title} architecture flow`}>
+    {spec.nodes.map((node, i) => (
+      <li class="flex flex-col items-center">
+        <div
+          class={`w-full p-3.5 border ${
+            node.accent
+              ? 'border-crimson-400/75 bg-crimson-900/25'
+              : 'border-white/12 bg-obsidian-200/80'
+          }`}
+        >
+          <p class="text-sm font-bold text-ink-primary">{node.label}</p>
+          <p class="font-mono text-[0.68rem] text-ink-muted mt-0.5">{node.sub}</p>
+        </div>
+        {i < count - 1 && (
+          <span class="font-mono text-crimson-300 text-sm leading-none py-1" aria-hidden="true">
+            ↓
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+
+  <!-- Detailed text breakdown -->
+  <details class="border border-white/10 bg-obsidian-200/45 p-4">
+    <summary class="cursor-pointer font-mono text-[0.68rem] uppercase tracking-[0.14em] text-crimson-300 select-none">
+      Toggle Detailed Module Breakdown ▾
+    </summary>
+    <p class="text-xs text-ink-secondary leading-relaxed mt-3 mb-2">{spec.summary}</p>
+    <p class="font-mono text-[0.68rem] text-ink-muted">
+      {spec.nodes.map((n) => `${n.label} (${n.sub})`).join('  →  ')}
+    </p>
+  </details>
+</div>

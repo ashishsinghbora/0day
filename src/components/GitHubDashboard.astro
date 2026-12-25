@@ -1,12 +1,11 @@
 ---
 import ghSnapshot from '@/data/github-snapshot.json';
 import contribSnapshot from '@/data/contributions-snapshot.json';
+import { canonicalMetrics } from '@/data/metrics';
 import OrgLogo from './OrgLogo.astro';
 import TechLogo from './TechLogo.astro';
 
 const originalRepos = ghSnapshot.userRepos.filter((r) => !r.fork);
-const totalStarsUser = originalRepos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
-const totalStarsOrg = ghSnapshot.orgRepos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
 
 // Aggregate primary languages across original repos + StellarResearch org repos
 const langMap = new Map<string, number>();
@@ -39,10 +38,10 @@ const formatShortDate = (iso: string) => (iso ? iso.slice(0, 10) : '—');
         Public Repos
       </p>
       <p class="text-3xl font-bold text-ink-primary tabular-nums">
-        {ghSnapshot.userRepos.length}
+        {canonicalMetrics.publicUserRepos}
       </p>
       <p class="text-xs text-ink-muted mt-1">
-        {originalRepos.length} original · {ghSnapshot.orgRepos.length} org repos
+        {canonicalMetrics.originalUserRepos} original · {canonicalMetrics.orgReposCount} org repos
       </p>
     </div>
 
@@ -51,10 +50,10 @@ const formatShortDate = (iso: string) => (iso ? iso.slice(0, 10) : '—');
         Stars Received
       </p>
       <p class="text-3xl font-bold text-ink-primary tabular-nums">
-        {totalStarsUser + totalStarsOrg}
+        {canonicalMetrics.starsTotal}
       </p>
       <p class="text-xs text-ink-muted mt-1">
-        {totalStarsUser} personal · {totalStarsOrg} StellarResearch
+        {canonicalMetrics.starsPersonal} personal · {canonicalMetrics.starsOrg} StellarResearch
       </p>
     </div>
 

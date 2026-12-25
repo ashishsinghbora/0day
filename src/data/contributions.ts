@@ -221,6 +221,135 @@ export const externalContributions: ExternalContribution[] = [
   },
 ];
 
+export interface SelectedContribution {
+  repo: string;
+  maintainer: string;
+  ref: string;
+  url: string;
+  finalStatus: 'Merged' | 'Closed' | 'Open' | 'Member';
+  problemDiscovered: string;
+  investigation: string;
+  fixOrReport: string;
+  tech: string[];
+}
+
+/**
+ * 10 curated contributions prioritized for security & engineering significance.
+ * Every status matches live GitHub state observed during inspection (2026-12-23/25).
+ */
+export const selectedContributions: SelectedContribution[] = [
+  {
+    repo: 'ColoredCow/portal',
+    maintainer: 'ColoredCow',
+    ref: 'Issue #3887',
+    url: 'https://github.com/ColoredCow/portal/issues/3887',
+    finalStatus: 'Closed',
+    problemDiscovered: 'Unauthenticated UAT HR portal exposed full Laravel Ignition debug error pages.',
+    investigation: 'Reviewed the reachable error response and cataloged leaked metadata: PHP/Laravel versions, internal paths, routes, middleware, Debugbar telemetry, and request/session context.',
+    fixOrReport: 'Filed structured responsible-disclosure issue with reproduction context and remediation steps to disable debug mode on reachable environments.',
+    tech: ['Laravel', 'PHP', 'AppSec'],
+  },
+  {
+    repo: 'google/ax',
+    maintainer: 'Google',
+    ref: 'PR #403',
+    url: 'https://github.com/google/ax/pull/403',
+    finalStatus: 'Merged',
+    problemDiscovered: 'make build-task-runner failed because .dockerignore excluded bin/ from the Docker build context (issue #364).',
+    investigation: 'Traced Dockerfile.task-runner COPY instructions against .dockerignore negation rules.',
+    fixOrReport: 'Updated Docker context inclusion rules so runner binaries are present during image build; merged upstream the same day.',
+    tech: ['Go', 'Docker', 'Build Systems'],
+  },
+  {
+    repo: 'TechNexusOrg/platform',
+    maintainer: 'TechNexusOrg',
+    ref: 'PR #12',
+    url: 'https://github.com/TechNexusOrg/platform/pull/12',
+    finalStatus: 'Merged',
+    problemDiscovered: 'Production configuration and GitHub trust boundaries needed tighter validation.',
+    investigation: 'Audited configuration defaults and webhook/auth trust assumptions across the contributor platform.',
+    fixOrReport: 'Hardened production config and GitHub trust boundaries (followed by 5 additional merged PRs including Ed25519 credential signing in #20).',
+    tech: ['TypeScript', 'Ed25519', 'AppSec'],
+  },
+  {
+    repo: 'LazyKaddu/FluxClusture',
+    maintainer: 'LazyKaddu',
+    ref: 'PR #16',
+    url: 'https://github.com/LazyKaddu/FluxClusture/pull/16',
+    finalStatus: 'Merged',
+    problemDiscovered: 'Server accepted ACK_TILE messages without validating worker task ownership (issue #5).',
+    investigation: 'Reviewed WebSocket coordinator task state handling for unauthorized completion acknowledgments.',
+    fixOrReport: 'Enforced task-ownership verification before accepting ACK_TILE updates; closed security issue #5.',
+    tech: ['JavaScript', 'WebRTC', 'AuthZ'],
+  },
+  {
+    repo: 'paperless-ngx/paperless-ngx',
+    maintainer: 'Paperless-ngx',
+    ref: 'Issue #14196',
+    url: 'https://github.com/paperless-ngx/paperless-ngx/issues/14196',
+    finalStatus: 'Closed',
+    problemDiscovered: 'Restoring documents from trash could leave the search index stale.',
+    investigation: 'Analyzed document lifecycle transitions between trash state and index synchronization.',
+    fixOrReport: 'Submitted reproducible bug report documenting the stale-index condition; issue closed.',
+    tech: ['Python', 'Django', 'Search'],
+  },
+  {
+    repo: 'NousResearch/hermes-agent',
+    maintainer: 'Nous Research',
+    ref: 'Issue #117357',
+    url: 'https://github.com/NousResearch/hermes-agent/issues/117357',
+    finalStatus: 'Closed',
+    problemDiscovered: 'Expired one-shot cron schedules could retain synthetic Slack thread origins.',
+    investigation: 'Examined cron cleanup behavior for origin metadata attached to completed one-shot jobs.',
+    fixOrReport: 'Documented the retained-state defect in issue #117357; issue closed.',
+    tech: ['Python', 'Scheduling'],
+  },
+  {
+    repo: 'google/ax',
+    maintainer: 'Google',
+    ref: 'PR #405 Review',
+    url: 'https://github.com/google/ax/pull/405',
+    finalStatus: 'Merged',
+    problemDiscovered: 'Controller PR translating TaskSpec.resources.limits to ActorTemplate (#369).',
+    investigation: 'Reviewed resource-limit mapping edge cases and posted 4 technical review comments.',
+    fixOrReport: 'PR merged upstream after review discussion (2026-10-19).',
+    tech: ['Go', 'Code Review'],
+  },
+  {
+    repo: 'MiyuLabs/mail',
+    maintainer: 'MiyuLabs',
+    ref: 'PR #12',
+    url: 'https://github.com/MiyuLabs/mail/pull/12',
+    finalStatus: 'Open',
+    problemDiscovered: 'IMAP response parser lacked fuzzing coverage against malformed server input.',
+    investigation: 'Mapped parser entry points and crafted RFC/MIME fixture edge cases.',
+    fixOrReport: 'Submitted Go fuzz tests for IMAP response parsing (alongside open PRs #9–#11 for IDLE, EXPUNGE, and fixtures).',
+    tech: ['Go', 'IMAP', 'Fuzzing'],
+  },
+  {
+    repo: 'MiyuLabs/dispatch',
+    maintainer: 'MiyuLabs',
+    ref: 'PR #13',
+    url: 'https://github.com/MiyuLabs/dispatch/pull/13',
+    finalStatus: 'Open',
+    problemDiscovered: 'Stale sending-job recovery risked duplicate email delivery during crash restarts.',
+    investigation: 'Traced job-state transitions between claiming, sending, and recovery sweeps.',
+    fixOrReport: 'Submitted PR #13 for duplicate-safe recovery (plus open PRs #12, #14, #15 for migrations, idempotency, and contract tests).',
+    tech: ['Python', 'SQLite', 'Reliability'],
+  },
+  {
+    repo: 'LazyKaddu/drone-diffusion-brain',
+    maintainer: 'LazyKaddu',
+    ref: 'PR #8',
+    url: 'https://github.com/LazyKaddu/drone-diffusion-brain/pull/8',
+    finalStatus: 'Open',
+    problemDiscovered: 'Normalization statistics risked validation data leakage across episodes (issue #7).',
+    investigation: 'Checked dataset splitting order prior to computing mean/std scaling stats.',
+    fixOrReport: 'Opened PR #8 restricting normalization calculation strictly to selected training episodes.',
+    tech: ['Python', 'PyTorch', 'ML'],
+  },
+];
+
 export interface EcosystemParticipation {
   repo: string;
   stars: string;

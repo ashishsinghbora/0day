@@ -8,6 +8,8 @@ export type TimelineCategory =
   | 'Hardware'
   | 'Learning';
 
+export type TimelineMaturity = 'Started' | 'Implemented' | 'Validated' | 'Released';
+
 export type TimelineStatus =
   | 'Completed'
   | 'In Progress'
@@ -24,6 +26,8 @@ export interface TimelineMilestone {
   category: TimelineCategory;
   project: string;
   status: TimelineStatus;
+  maturity: TimelineMaturity;
+  major?: boolean;
   shortDescription: string;
   detailedDescription?: string;
   technologies: string[];
@@ -52,6 +56,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Projects',
     project: '0day Portfolio',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Upgraded the static Astro portfolio with self-hosted WOFF2 fonts, lightweight compositor CSS, Engineering Timeline, GitHub Dashboard, Research hub, and 6 deep project case studies.',
     detailedDescription:
@@ -75,6 +81,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Cybersecurity',
     project: 'Multiple Repositories',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Patched critical dependency and code-level vulnerabilities across LinkVault, EDA-Agent, Magicloder, Portfolio, Project_Hub, MailRadar, Void, and FlashCore; opened 9 README standardization PRs.',
     detailedDescription:
@@ -98,6 +106,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'AI / Machine Learning',
     project: 'drone-diffusion-brain',
     status: 'In Progress',
+    maturity: 'Implemented',
     shortDescription:
       'Opened PR #8 computing normalization statistics solely from selected training episodes to eliminate validation leakage.',
     detailedDescription:
@@ -114,6 +123,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Research',
     project: 'ARL',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription:
       'Published two long-form articles on Medium: PPO-based 3D drone navigation in ARL and a data-driven review of global energy-transition mineral constraints.',
     detailedDescription:
@@ -132,6 +142,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Projects',
     project: 'LinkVault',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Built a zero-tracker static identity deck with a Zod-validated JSON schema and a local-only 11-tab Vite Studio excluded from production builds.',
     detailedDescription:
@@ -151,6 +163,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Cybersecurity',
     project: 'MailRadar',
     status: 'In Progress',
+    maturity: 'Implemented',
     shortDescription:
       'Built a self-hostable FastAPI + Next.js outreach platform featuring provenance tracking, DNS/MX checks, and SSRF-hardened fetching.',
     detailedDescription:
@@ -168,6 +181,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Open Source',
     project: 'TechNexusOrg/platform',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Hardened production config and GitHub trust boundaries, added Ed25519 cryptographic credentials, learning tracks, internships, and a portal redesign.',
     detailedDescription:
@@ -185,6 +200,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Open Source',
     project: 'google/ax',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription:
       'Reviewed PR #405 translating TaskSpec.resources.limits to ActorTemplate in Google’s open agentic orchestration runtime (merged 19 Oct 2026).',
     detailedDescription:
@@ -202,6 +218,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Projects',
     project: 'ghradar',
     status: 'Completed',
+    maturity: 'Implemented',
     shortDescription:
       'Built a keyboard-driven Textual TUI and CLI for local GitHub repository discovery and contribution intelligence.',
     technologies: ['Python', 'Textual', 'GitHub API'],
@@ -216,6 +233,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Open Source',
     project: 'google/ax',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Fixed broken task-runner Docker builds where .dockerignore excluded bin/ from the build context (issue #364).',
     detailedDescription:
@@ -233,6 +252,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Linux / Systems',
     project: 'LinuxScripts',
     status: 'Completed',
+    maturity: 'Implemented',
     shortDescription:
       'Published standalone Bash utilities for Linux networking, storage, diagnostics, SSH, and automation with strict set -euo pipefail.',
     technologies: ['Bash', 'POSIX Shell', 'Linux'],
@@ -247,6 +267,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'AI / Machine Learning',
     project: 'ARL',
     status: 'Research',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Launched AdaptiveRL under StellarResearch featuring 3-DOF kinematic and 6-DOF rigid-body quadrotor RL simulation environments.',
     detailedDescription:
@@ -270,6 +292,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Cybersecurity',
     project: 'OnionScan',
     status: 'In Progress',
+    maturity: 'Implemented',
     shortDescription:
       'Contributed 41 commits to StellarResearch’s Go-based configuration leak and evidence-correlation scanner for authorized Tor onion service auditing.',
     technologies: ['Go', 'Tor', 'Security Observability'],
@@ -284,6 +307,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Cybersecurity',
     project: 'ColoredCow/portal',
     status: 'Completed',
+    maturity: 'Validated',
+    major: true,
     shortDescription:
       'Reported unauthenticated exposure of Laravel Ignition debug pages revealing stack traces, filesystem paths, routes, and versions on the UAT HR portal.',
     detailedDescription:
@@ -300,6 +325,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Linux / Systems',
     project: 'ETS',
     status: 'Completed',
+    maturity: 'Implemented',
     shortDescription:
       'Engineered a rootless systemd user-unit pipeline uniting fast local NVMe/SSD caching with AES-256 encrypted Rclone remotes via MergerFS.',
     detailedDescription:
@@ -318,6 +344,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Linux / Systems',
     project: 'Void',
     status: 'In Progress',
+    maturity: 'Implemented',
     shortDescription:
       'Started Void, a Python daemon with a mobile TUI, 6-hub Telegram control center, SQLite WAL storage, and optional <2 GB local models.',
     detailedDescription:
@@ -337,6 +364,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Research',
     project: 'Samanvaya',
     status: 'Research',
+    maturity: 'Implemented',
+    major: true,
     shortDescription:
       'Built a multi-modal lunar optical image registration framework for SIH PS 26166 (Chandrayaan-2 OHRC/TMC-2 vs LRO/SELENE).',
     detailedDescription:
@@ -356,6 +385,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Hardware',
     project: 'FlashCore',
     status: 'In Progress',
+    maturity: 'Implemented',
+    major: true,
     shortDescription:
       'Implemented raw SCSI Bulk-Only Transport, MBR/GPT partitioning, FAT32, ISO9660/Joliet, and Linux/Windows UEFI/Ventoy strategies in Kotlin.',
     detailedDescription:
@@ -375,6 +406,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Hardware',
     project: 'EDA-Agent',
     status: 'In Progress',
+    maturity: 'Implemented',
     shortDescription:
       'Built a Verilog/SystemVerilog verification pipeline linking Verilator linting, Yosys synthesis checks, and cocotb testbenches behind FastAPI + React.',
     technologies: ['Python', 'Verilog', 'Verilator', 'Yosys', 'cocotb', 'FastAPI', 'React'],
@@ -391,6 +423,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Learning',
     project: 'Typing Telemetry',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription:
       'Logged a verified 148 WPM peak with 100% accuracy on Monkeytype (10 words); Top 16.47% all-time English 60s leaderboard.',
     technologies: ['Monkeytype', 'Mechanical Keyboard'],
@@ -405,6 +438,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'AI / Machine Learning',
     project: 'Project_Hub',
     status: 'In Progress',
+    maturity: 'Started',
     shortDescription:
       'Built a genetic-algorithm neural network (7→8→2) 2D car navigation simulation in Python/Pygame paired with a static Next.js showcase.',
     technologies: ['Python', 'NumPy', 'Pygame', 'Next.js'],
@@ -420,6 +454,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Learning',
     project: 'Certifications',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription:
       'Completed Financial Education for Young Citizens issued by the National Institute of Securities Markets (Credential ID ABCF1000184).',
     technologies: ['Investment Planning', 'Financial Literacy'],
@@ -434,6 +469,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Learning',
     project: 'Certifications',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription:
       'Earned Google Cloud Skills Boost public badge #10397407 covering foundational generative AI concepts.',
     technologies: ['Generative AI', 'Google Cloud'],
@@ -448,6 +484,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Learning',
     project: 'Certifications',
     status: 'Completed',
+    maturity: 'Validated',
     shortDescription: 'Completed Effective Leadership program through HP LIFE.',
     technologies: ['Leadership', 'Adaptability'],
     articleUrl: '/about#certifications',
@@ -461,6 +498,7 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Projects',
     project: 'Magicloder',
     status: 'In Progress',
+    maturity: 'Started',
     shortDescription:
       'Originally started as a Python video downloader; later expanded into a Go 1.27 concurrent engine with SQLite persistence, OpenAPI spec, and Tauri v2 desktop frontend.',
     technologies: ['Go', 'SQLite', 'OpenAPI', 'Tauri v2', 'React'],
@@ -475,6 +513,8 @@ export const timelineMilestones: TimelineMilestone[] = [
     category: 'Learning',
     project: 'Education',
     status: 'In Progress',
+    maturity: 'Started',
+    major: true,
     shortDescription:
       'Began B.Tech CSE undergraduate studies at Uttarakhand Technical University (expected graduation 2027).',
     technologies: ['Computer Science', 'Operating Systems', 'Algorithms'],
@@ -499,3 +539,5 @@ export const timelineStatuses: TimelineStatus[] = [
   'Paused',
   'Archived',
 ];
+
+export const timelineMaturities: TimelineMaturity[] = ['Started', 'Implemented', 'Validated', 'Released'];

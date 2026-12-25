@@ -43,18 +43,29 @@ const engineeringNotes = entries.filter((e) => !advisorySlugs.has(e.id));
         subtitle="Editorial write-ups separating real disclosures, root-cause patches inside my own repositories, and defensive study notes from public 2026 advisories."
       />
 
-      <!-- Scope note -->
-      <div class="p-5 border border-crimson-600/40 bg-obsidian-200/80 text-sm text-ink-secondary leading-relaxed">
-        <strong class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 mr-2">Research Policy:</strong>
-        Public-advisory notes are labeled clearly as defensive study notes—never presented as personal zero-day discoveries. All security testing described on this site is limited to owned repositories or responsible disclosure reports.
+      <!-- Scope note + Methodology CTA -->
+      <div class="p-5 border border-crimson-600/40 bg-obsidian-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm text-ink-secondary leading-relaxed">
+        <div>
+          <strong class="font-mono text-xs uppercase tracking-[0.14em] text-crimson-300 mr-2">Confirmed vs. Study Notes:</strong>
+          Public-advisory analyses are separated from confirmed disclosures and repository fixes—never presented as personal zero-day discoveries.
+        </div>
+        <a href={withBase('/research/methodology')} class="btn-primary-sharp shrink-0 text-[0.7rem] py-2.5 px-4">
+          <span>Security Methodology</span>
+          <Icon name="arrow-right" class="w-3.5 h-3.5" />
+        </a>
       </div>
     </div>
 
     <!-- Responsible Disclosure Record -->
     <section id="disclosure">
-      <h2 class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300 mb-4">
-        01 // Responsible Disclosure Record
-      </h2>
+      <div class="flex items-center gap-3 mb-4">
+        <h2 class="font-mono text-xs uppercase tracking-[0.2em] text-crimson-300">
+          01 // Confirmed Responsible Disclosure Record
+        </h2>
+        <span class="font-mono text-[0.6rem] uppercase tracking-[0.1em] px-2 py-0.5 border border-emerald-500/45 bg-emerald-950/35 text-emerald-300">
+          Confirmed
+        </span>
+      </div>
       <a
         href={securityDisclosureHighlight.url}
         target="_blank"

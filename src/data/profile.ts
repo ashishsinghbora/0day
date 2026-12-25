@@ -2,6 +2,8 @@ export interface ProfileConfig {
   name: string;
   monogram: string;
   role: string;
+  primaryFocus: string[];
+  secondaryInterests: string[];
   location: string;
   siteUrl: string;
   email: string; // Configurable contact email (leave empty until you set your public address)
@@ -66,7 +68,23 @@ export interface ProfileConfig {
 export const profile: ProfileConfig = {
   name: 'Ashish Singh Bora',
   monogram: 'AB',
-  role: 'Computer Science & Engineering Student',
+  role: 'Cybersecurity Researcher & Engineer',
+  primaryFocus: [
+    'Application Security',
+    'Vulnerability Research',
+    'Security Testing',
+    'Secure Software Engineering',
+    'Responsible Disclosure',
+    'Security Tooling',
+  ],
+  secondaryInterests: [
+    'Linux & Systems Programming',
+    'Python & Automation',
+    'AI & Machine Learning',
+    'Hardware Experiments',
+    'Open Source Development',
+    'Software Architecture',
+  ],
   location: 'Uttarakhand, India',
   siteUrl: 'https://ashishsinghbora.github.io/0day',
   email: '', // Set your preferred public contact email here when ready
@@ -75,34 +93,34 @@ export const profile: ProfileConfig = {
     solid: ['FIND THE', 'FLAW.'],
     outlined: ['SHIP THE', 'FIX.'],
   },
-  tagline: 'Think Offensive · Engineer Defensive · Break Assumptions First',
+  tagline: 'Application Security · Vulnerability Research · Security Tooling',
   intro:
-    "I test how systems break before attackers do—then engineer cleaner defenses, Linux/Android utilities, and open-source fixes. B.Tech CSE student contributing PRs to Google’s google/ax, reporting real bugs like ColoredCow/portal#3887, and documenting threat research honestly.",
+    'I investigate vulnerabilities, analyze software systems, and build tools for security research. B.Tech CSE student focused on defensive boundaries, responsible disclosure (ColoredCow/portal#3887), and reproducible open-source fixes (including google/ax#403).',
   availability: {
     active: true,
-    label: 'Open to Collaboration',
-    detail: 'Research, open-source engineering & technical writing',
+    label: 'Open to Security & Systems Collaboration',
+    detail: 'Vulnerability research, responsible disclosure & open-source engineering',
   },
   currentFocus: {
-    badge: 'Current Focus // 2026',
+    badge: 'Primary Focus // 2026',
     statement:
-      'Studying operating systems, defensive security boundaries, and resource-efficient software—shipping verifiable open-source tools and documenting tradeoffs honestly.',
+      'Studying application security boundaries, root-cause failure modes, and defensive engineering—separating confirmed findings from hypotheses and documenting limitations transparently.',
   },
   pillars: [
     {
-      kicker: '01 // Systems',
-      title: 'Linux & Low-Level Tooling',
-      detail: 'Non-root USB/SCSI mass storage, encrypted tiered storage, modular Bash utilities, and Android/Termux tooling.',
+      kicker: '01 // Primary',
+      title: 'Application Security & Research',
+      detail: 'SSRF filtering, command-execution boundaries, dependency auditing, XXE-safe parsing, and responsible disclosure.',
     },
     {
-      kicker: '02 // Security',
-      title: 'Defensive Engineering',
-      detail: 'SSRF boundaries, path-traversal checks, supply-chain patching, XXE-safe parsing, and transparent threat limits.',
+      kicker: '02 // Primary',
+      title: 'Security Tooling & Validation',
+      detail: 'Fault-injection harnesses, evidence correlation scanners, reproducible test fixtures, and CI hardening.',
     },
     {
-      kicker: '03 // Intelligence',
-      title: 'Applied AI & Open Source',
-      detail: 'Computer vision for lunar imagery, RL environments, and open tooling built with honest benchmarks.',
+      kicker: '03 // Secondary',
+      title: 'Systems, Linux & Applied AI',
+      detail: 'Non-root USB/SCSI storage, rootless encrypted storage, Termux tooling, and research-oriented ML simulations.',
     },
   ],
   about: {
