@@ -244,11 +244,11 @@ export const ecosystemReviews: EcosystemParticipation[] = [
     language: 'TypeScript',
   },
   {
-    repo: 'jesseduffield/lazygit',
-    stars: '84.6k★',
-    pr: '#6045',
-    topic: 'Push all branches of a rebased branch stack at once',
-    url: 'https://github.com/jesseduffield/lazygit/pull/6045',
+    repo: 'google/ax',
+    stars: '15.4k★',
+    pr: '#405',
+    topic: 'Apply Task resource limits to the ActorTemplate (#369 review)',
+    url: 'https://github.com/google/ax/pull/405',
     language: 'Go',
   },
   {
